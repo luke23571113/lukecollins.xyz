@@ -45,7 +45,7 @@ export default function App() {
             </svg>
           </button>
         </header>
-        <Terminal revision={revision} booting={booting} />
+        <Terminal revision={revision} booting={booting} paused={paused} />
       </section>
       <GraphicsPanel paused={paused} stage={stage} />
     </main>

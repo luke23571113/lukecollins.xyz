@@ -113,35 +113,40 @@ input:has(+ .cursor) { caret-color: transparent; }
   .command-list li { grid-template-columns: 8ch auto; line-height: 1.65; }
 }
 
-@media (max-width: 340px) {
-  .command-list { font-size: 15px; }
+@media (max-width: 400px) {
+  .shortcuts { column-gap: .4em; justify-content: space-between; }
+}
+
+@media (max-width: 350px) {
+  .shortcuts, .command-list { font-size: 15px; }
+}
+
+.name-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pixel-name, .name-glow {
+  display: block;
+  width: 100%;
+  pointer-events: none;
 }
 
 .pixel-name {
-  display: block;
-  width: fit-content;
-  white-space: nowrap;
-  color: #8cdaff;
-}
-
-.pixel-name.pixelated {
-  color: transparent;
+  position: relative;
   image-rendering: pixelated;
-  mask: var(--letters) center / 100% 100% no-repeat;
-  background:
-    repeating-linear-gradient(90deg, #001b3b29 0 .35px, transparent .35px .0625em),
-    repeating-linear-gradient(#001b3b33 0 .45px, transparent .45px .0625em),
-    linear-gradient(105deg, transparent 41%, #3baaff 46%, #f3ffff 50%, transparent 56%) 125% 0 / 300% 100% no-repeat,
-    linear-gradient(#b2eaff, #57bcff);
-  animation: sweep-name 7s steps(110) 2.65s infinite;
 }
 
-@keyframes sweep-name {
-  0% { background-position-x: 0, 0, 115%, 0; }
-  24%, 100% { background-position-x: 0, 0, -15%, 0; }
+.name-glow {
+  position: absolute;
+  inset: 0 auto auto 0;
+  filter: blur(5px) saturate(1.6);
 }
-.paused .pixel-name { animation: none; }
 
 @media (forced-colors: active) {
-  .pixel-name.pixelated { color: CanvasText; mask: none; animation: none; }
+  .name-text { position: static; clip-path: none; }
+  .pixel-name, .name-glow { display: none; }
 }

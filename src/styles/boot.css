@@ -19,7 +19,10 @@
 [data-booting] .screen h1 {
   animation: reveal 1s steps(64) 2.62s both;
 }
-[data-booting][data-revision="3"] h1 { width: fit-content; }
+[data-booting][data-revision="3"] h1 {
+  animation-name: led-reveal;
+  animation-timing-function: steps(104);
+}
 [data-booting] .screen .subtitle { animation-delay: 3.64s; }
 [data-booting] .screen .welcome { animation-delay: 3.93s; }
 [data-booting] .screen .shortcuts { animation-delay: 4.36s; }
@@ -39,6 +42,11 @@
 @keyframes reveal {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0); }
+}
+
+@keyframes led-reveal {
+  from { clip-path: inset(-20px calc(100% + 20px) -20px -20px); }
+  to { clip-path: inset(-20px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

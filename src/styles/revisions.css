@@ -50,11 +50,9 @@
 [data-revision="3"] .playback { color: inherit; }
 [data-revision="3"] .title-bar span::before { display: none; }
 [data-revision="3"] h1 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-  font-size: clamp(32px, 7.6cqw, 64px);
-  letter-spacing: -.035em;
-  line-height: 1.1;
+  position: relative;
+  width: min(100%, clamp(312px, 65cqw, 520px));
+  line-height: 1;
 }
 [data-revision="3"] figcaption {
   inset: 0 0 auto;

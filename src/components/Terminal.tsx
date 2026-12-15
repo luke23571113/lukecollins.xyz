@@ -68,7 +68,7 @@ function Prompt({ previous }: { previous?: Entry }) {
   )
 }
 
-export default function Terminal({ revision, booting }: { revision: string; booting: boolean }) {
+export default function Terminal({ revision, booting, paused }: { revision: string; booting: boolean; paused: boolean }) {
   const [input, setInput] = useState('')
   const [entries, setEntries] = useState<Entry[]>([])
   const [history, setHistory] = useState<string[]>([])
@@ -152,7 +152,7 @@ export default function Terminal({ revision, booting }: { revision: string; boot
   return (
     <div className="screen" ref={scrollArea}>
       <h1>
-        {revision === '3' ? <PixelName /> : (
+        {revision === '3' ? <PixelName paused={paused} /> : (
           <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />
         )}
       </h1>
@@ -161,6 +161,7 @@ export default function Terminal({ revision, booting }: { revision: string; boot
       <p>Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
       <div className="shortcuts">
         <button onClick={() => run('about')}>about</button>
+        <button onClick={() => run('projects')}>projects</button>
         <a href={profile.github} target="_blank" rel="noopener noreferrer">github</a>
         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
       </div>
