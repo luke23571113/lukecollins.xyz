@@ -42,7 +42,7 @@ export function stars(ctx: Context, width: number, time: number) {
 
 // orthographic projection, skipping the far hemisphere
 export function globe(ctx: Context, x: number, y: number, r: number, spin: number,
-  pitch: number, tilt: number, divisions = 16) {
+  pitch: number, tilt: number, divisions = 16, progress = 1) {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(tilt)
@@ -63,13 +63,15 @@ export function globe(ctx: Context, x: number, y: number, r: number, spin: numbe
     else ctx.lineTo(px, sy)
   }
   for (let i = 0; i < divisions; i++) {
-    for (let j = 0; j <= samples; j++) {
+    const length = Math.min(1, progress * 1.6 - .6 * (i % 4) / 3)
+    for (let j = 0; j <= samples * length; j++) {
       const angle = Math.PI * (j / samples - .5)
       segment(angle, i * step + spin, j === 0)
     }
   }
   for (let i = 1; i < divisions / 2; i++) {
-    for (let j = 0; j <= samples * 2; j++) {
+    const length = Math.min(1, progress * 2 - i * 2 / divisions)
+    for (let j = 0; j <= samples * 2 * length; j++) {
       segment(i * step - Math.PI / 2, j * Math.PI / samples, j === 0)
     }
   }

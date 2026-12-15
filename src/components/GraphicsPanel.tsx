@@ -41,13 +41,15 @@ function Display({ draw, paused, channel = 0 }: Props & { draw: Scene; channel?:
     }
 
     const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      if (!element.clientWidth || !element.clientHeight) return
       const ratio = Math.min(window.devicePixelRatio, 2)
       element.width = Math.round(element.clientWidth * ratio)
       element.height = Math.round(element.clientHeight * ratio)
       paint()
+      if (!paused) frame = requestAnimationFrame(animate)
     })
     observer.observe(element)
-    if (!paused) frame = requestAnimationFrame(animate)
 
     return () => {
       observer.disconnect()
@@ -58,23 +60,23 @@ function Display({ draw, paused, channel = 0 }: Props & { draw: Scene; channel?:
   return <canvas ref={canvas} aria-hidden="true" />
 }
 
-export default function GraphicsPanel({ paused }: Props) {
+export default function GraphicsPanel({ paused, stage }: Props & { stage: number }) {
   const [channel, setChannel] = useState(0)
   return (
     <>
-      <figure className="frame lunar" aria-label="Moon and red formation orbiting a planet">
+      <figure className="frame lunar" data-waiting={stage < 2} aria-label="Moon and red formation orbiting a planet">
         <figcaption>lunar orbit</figcaption>
         <div className="scene"><Display draw={lunarOrbit} paused={paused} /></div>
       </figure>
-      <figure className="frame relay" aria-label="Satellite transmitting to the planet below">
+      <figure className="frame relay" data-waiting={stage < 3} aria-label="Satellite transmitting to the planet below">
         <figcaption>downlink</figcaption>
         <div className="scene"><Display draw={downlink} paused={paused} /></div>
       </figure>
-      <figure className="frame flyby" aria-label="Spacecraft on a gravity assist trajectory">
+      <figure className="frame flyby" data-waiting={stage < 4} aria-label="Spacecraft on a gravity assist trajectory">
         <figcaption>gravity assist</figcaption>
         <div className="scene"><Display draw={gravityAssist} paused={paused} /></div>
       </figure>
-      <figure className="frame signals">
+      <figure className="frame signals" data-waiting={stage < 5}>
         <figcaption>signal monitor</figcaption>
         <button className="scene" title="Retune signals" aria-label="Retune signals"
           onClick={() => setChannel((channel + 1) % 4)}>

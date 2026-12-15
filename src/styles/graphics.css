@@ -32,6 +32,5 @@ figcaption {
 
 @media (max-width: 560px) {
   .lunar, .relay { aspect-ratio: 1.42; }
-  .flyby, .signals { grid-column: 1 / -1; aspect-ratio: 2.7; }
-  .signals { grid-row: 4; }
+  .flyby, .signals { display: none; }
 }

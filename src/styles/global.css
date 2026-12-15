@@ -76,3 +76,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--paper); outline
     gap: 8px;
   }
 }
+
+@media (max-width: 560px) {
+  #root { height: 100dvh; }
+  .workstation {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .workstation .terminal { height: auto; }
+}

@@ -132,13 +132,9 @@ input:has(+ .cursor) { caret-color: transparent; }
     repeating-linear-gradient(#001b3b33 0 .45px, transparent .45px .0625em),
     linear-gradient(105deg, transparent 41%, #3baaff 46%, #f3ffff 50%, transparent 56%) 125% 0 / 300% 100% no-repeat,
     linear-gradient(#b2eaff, #57bcff);
-  animation: write-name .9s steps(54) both, sweep-name 7s steps(110) .15s infinite;
+  animation: sweep-name 7s steps(110) 2.65s infinite;
 }
 
-@keyframes write-name {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
-}
 @keyframes sweep-name {
   0% { background-position-x: 0, 0, 115%, 0; }
   24%, 100% { background-position-x: 0, 0, -15%, 0; }

@@ -67,7 +67,7 @@ function Prompt({ previous }: { previous?: Entry }) {
   )
 }
 
-export default function Terminal({ revision }: { revision: string }) {
+export default function Terminal({ revision, booting }: { revision: string; booting: boolean }) {
   const [input, setInput] = useState('')
   const [entries, setEntries] = useState<Entry[]>([])
   const [history, setHistory] = useState<string[]>([])
@@ -75,6 +75,12 @@ export default function Terminal({ revision }: { revision: string }) {
   const draft = useRef('')
   const field = useRef<HTMLInputElement>(null)
   const scrollArea = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!booting && window.matchMedia('(pointer: fine)').matches) {
+      field.current?.focus({ preventScroll: true })
+    }
+  }, [booting])
 
   useEffect(() => {
     const area = scrollArea.current
@@ -142,7 +148,6 @@ export default function Terminal({ revision }: { revision: string }) {
           <input
             id="command"
             ref={field}
-            autoFocus={window.matchMedia('(pointer: fine)').matches}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}

@@ -1,0 +1,48 @@
+.startup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, 105svh, 520px);
+  height: auto;
+  pointer-events: none;
+  animation: disconnect .22s ease-in 2s both;
+}
+
+[data-waiting="true"] { visibility: hidden; }
+[data-booting] .frame[data-waiting="false"] {
+  animation: power-on .4s ease-out both;
+}
+
+[data-booting] .screen > * {
+  animation: reveal .24s steps(14) 4.18s both;
+}
+[data-booting] .screen h1 {
+  animation: reveal 1s steps(64) 2.62s both;
+}
+[data-booting][data-revision="3"] h1 { width: fit-content; }
+[data-booting] .screen .subtitle { animation-delay: 3.64s; }
+[data-booting] .screen .welcome { animation-delay: 3.93s; }
+[data-booting] .screen .shortcuts { animation-delay: 4.36s; }
+[data-booting] .screen form { animation-delay: 4.63s; }
+
+@keyframes disconnect {
+  to { opacity: 0; transform: scaleY(.015); }
+}
+
+@keyframes power-on {
+  0% { clip-path: inset(50% 48%); border-color: #acffff; }
+  28% { clip-path: inset(49.4% 0); }
+  75% { clip-path: inset(0); border-color: #00baff; }
+  100% { clip-path: inset(0); }
+}
+
+@keyframes reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup { animation-duration: 1ms; }
+  [data-booting] .frame,
+  [data-booting] .screen > * { animation-duration: 1ms !important; }
+}
