@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# local notes and design previews
+*.md
+/docs/
+
+# local agent settings
+.agent/
+.agents/
+.codex/
+.claude/
+.cursor/
