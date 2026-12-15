@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="6" fill="#0b0b0b"/>
-  <ellipse cx="16" cy="16" rx="15" ry="7" transform="rotate(-32 16 16)" fill="none" stroke="#f5f1e7" stroke-width="1.6"/>
-  <circle cx="16" cy="16" r="5" fill="#ffad14"/>
+  <g transform="translate(16 16) rotate(-33)" fill="none" stroke="#ff4545" stroke-width="1.25">
+    <ellipse rx="16" ry="5.5"/>
+    <g transform="rotate(17)" stroke="#00baff" stroke-width="1.5">
+      <circle r="10.5" fill="#001127" stroke="#58d3ff" stroke-width="1.9"/>
+      <ellipse rx="5" ry="10.5"/>
+      <path d="M0-10.5v21M-9-5.5q9 4 18 0M-10.5 0q10.5 4 21 0M-8.5 6q8.5 3 17 0"/>
+    </g>
+    <path d="M-16 0a16 5.5 0 0 0 32 0"/>
+  </g>
 </svg>
