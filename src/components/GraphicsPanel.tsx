@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import LinkRates from './LinkRates'
 import { lunarOrbit, gravityAssist } from '../graphics/orbits'
 import { downlink } from '../graphics/downlink'
 import { monitor } from '../graphics/monitor'
@@ -70,7 +71,10 @@ export default function GraphicsPanel({ paused, stage }: Props & { stage: number
       </figure>
       <figure className="frame relay" data-waiting={stage < 3} aria-label="Satellite transmitting to the planet below">
         <figcaption>downlink</figcaption>
-        <div className="scene"><Display draw={downlink} paused={paused} /></div>
+        <div className="scene">
+          <Display draw={downlink} paused={paused} />
+          <LinkRates />
+        </div>
       </figure>
       <figure className="frame flyby" data-waiting={stage < 4} aria-label="Spacecraft on a gravity assist trajectory">
         <figcaption>gravity assist</figcaption>
