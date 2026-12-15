@@ -1,0 +1,80 @@
+export type Context = CanvasRenderingContext2D
+export type Point = [number, number]
+export type Scene = (ctx: Context, width: number, time: number, channel: number) => void
+
+export const blue = '#00baff'
+export const mid = '#0079de'
+export const dim = '#094981'
+export const ice = '#a2ecff'
+export const red = '#ff3838'
+export const tau = Math.PI * 2
+
+export function path(ctx: Context, points: Point[], color = blue, weight = 1, fill?: string) {
+  ctx.beginPath()
+  for (const [x, y] of points) ctx.lineTo(x, y)
+  if (fill) {
+    ctx.closePath()
+    ctx.fillStyle = fill
+    ctx.fill()
+  }
+  ctx.strokeStyle = color
+  ctx.lineWidth = weight
+  ctx.stroke()
+}
+
+export function ring(ctx: Context, x: number, y: number, radius: number, color = blue, weight = 1) {
+  ctx.beginPath()
+  ctx.arc(x, y, radius, 0, tau)
+  ctx.strokeStyle = color
+  ctx.lineWidth = weight
+  ctx.stroke()
+}
+
+export function stars(ctx: Context, width: number, time: number) {
+  for (let i = 1; i < width / 6; i++) {
+    const depth = (i % 4 + 1) / 4
+    const x = (i * 123.47 + 6 * Math.sin(time * .28) * depth) % width
+    const y = (i ** 2 * 35.21) % 200
+    ctx.fillStyle = i % 9 === 0 ? blue : dim
+    ctx.fillRect(x, y, 1 + depth, 1 + depth)
+  }
+}
+
+// orthographic projection, skipping the far hemisphere
+export function globe(ctx: Context, x: number, y: number, r: number, spin: number,
+  pitch: number, tilt: number, divisions = 16) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(tilt)
+  ring(ctx, 0, 0, r, blue, 1.6)
+  ctx.fillStyle = '#00030a'
+  ctx.fill()
+  const cp = Math.cos(pitch), sp = Math.sin(pitch)
+  const step = tau / divisions
+  const samples = Math.max(36, Math.ceil(r))
+  ctx.beginPath()
+  function segment(lat: number, lon: number, start: boolean) {
+    const a = r * Math.cos(lat)
+    const px = a * Math.sin(lon)
+    const py = r * Math.sin(lat)
+    const pz = a * Math.cos(lon)
+    const sy = cp * py - sp * pz
+    if (start || sp * py + cp * pz < 0) ctx.moveTo(px, sy)
+    else ctx.lineTo(px, sy)
+  }
+  for (let i = 0; i < divisions; i++) {
+    for (let j = 0; j <= samples; j++) {
+      const angle = Math.PI * (j / samples - .5)
+      segment(angle, i * step + spin, j === 0)
+    }
+  }
+  for (let i = 1; i < divisions / 2; i++) {
+    for (let j = 0; j <= samples * 2; j++) {
+      segment(i * step - Math.PI / 2, j * Math.PI / samples, j === 0)
+    }
+  }
+  ctx.strokeStyle = '#009cf6'
+  ctx.lineWidth = r < 20 ? .95 : 1.1
+  ctx.stroke()
+  ctx.restore()
+}

@@ -1,6 +1,7 @@
 export const commands = [
   { name: 'help', alias: 'ls', description: 'List commands' },
   { name: 'about', description: 'Meet Luke' },
+  { name: 'projects', description: 'Browse projects' },
   { name: 'resume', description: 'Open résumé (PDF)' },
   { name: 'github', description: 'View my code' },
   { name: 'linkedin', description: 'Connect with me' },

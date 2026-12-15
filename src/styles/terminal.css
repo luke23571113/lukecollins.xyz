@@ -2,7 +2,9 @@
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  height: clamp(475px, min(47.5vw, 83svh), 700px);
+  grid-area: 1 / 1 / 3 / 3;
+  min-height: 0;
+  min-width: 0;
   background: #101010;
 }
 
@@ -37,7 +39,7 @@
   overflow-wrap: anywhere;
   scrollbar-width: thin;
   scrollbar-color: #555 transparent;
-  font-size: clamp(16px, 2.75cqw, 24px);
+  font-size: clamp(16px, 2.6cqw, 22px);
   line-height: 1.48;
   padding: 4.9cqw 4.4cqw;
   cursor: text;
@@ -47,7 +49,7 @@ h1 img { display: block; width: 88%; }
 .subtitle {
   margin: .75em 0 4cqw;
   color: #d0cdc5;
-  font-size: clamp(14px, 2.45cqw, 23px);
+  font-size: clamp(14px, 2.3cqw, 20px);
   text-wrap: balance;
 }
 .welcome { margin-bottom: .65em; }
@@ -56,12 +58,28 @@ h1 img { display: block; width: 88%; }
 .entry, form { margin-top: 1.2em; }
 .entry > p:first-child { margin-bottom: .5em; }
 .bio { font-size: max(16px, .87em); }
-.screen:has(.bio) :is(.entry, form) { margin-top: .8em; }
-.prompt { color: var(--amber); white-space: nowrap; }
+.screen:has(.project-list) { padding-block: 2cqw; }
+.screen:has(.project-list) .subtitle { margin-bottom: 2cqw; }
+.screen:has(.bio, .project-list) :is(.entry, form) { margin-top: .8em; }
+.prompt { white-space: nowrap; }
+.prompt strong, .prompt .exit-code { color: #ff7777; }
+.prompt .directory { color: #8ed881; }
+.prompt .chevron { color: #79adff; }
 .command-list { list-style: none; padding: 0; }
 .command-list li { display: grid; grid-template-columns: 9ch auto; gap: 1ch; line-height: 1.36; }
 .command-list button { text-align: left; text-decoration: none; }
 .command-list button:hover { text-decoration: underline; }
+
+.project-list { list-style: none; padding: 0; }
+.project-list > li + li { margin-top: .8em; }
+.project-list ul {
+  list-style: disc;
+  margin-top: .3em;
+  padding-left: 2ch;
+  font-size: max(16px, .85em);
+  line-height: 1.35;
+  color: #d0cdc5;
+}
 
 form { display: flex; align-items: center; gap: 1ch; }
 .input-area { flex: 1; min-width: 0; position: relative; }
@@ -82,12 +100,13 @@ input:has(+ .cursor) { caret-color: transparent; }
 .paused input:focus + .cursor { animation: none; }
 @keyframes blink { 70% { opacity: .35; } }
 
-@media (max-width: 820px), (max-height: 520px) {
-  .terminal { height: clamp(375px, 62svh, 550px); }
-  .screen { font-size: clamp(16px, 3.5cqw, 22px); padding: 7cqw 5cqw; }
-  .shortcuts { gap: 0 1.25em; }
+@media (max-width: 820px), (orientation: portrait), (max-height: 520px) {
+  .terminal { grid-row: 1; height: clamp(350px, min(49svh, 66vw), 530px); }
+  .screen { font-size: clamp(16px, 2.7cqw, 21px); padding: clamp(20px, 4cqw, 35px) 5cqw; }
+  .shortcuts { gap: 0 1.25em; margin-top: .15em; }
   .shortcuts > * { display: inline-flex; align-items: center; min-height: 44px; }
-  .subtitle { margin-bottom: 7cqw; }
+  .subtitle { margin-bottom: clamp(18px, 3cqw, 30px); }
+  form { margin-top: .8em; }
   .screen:has(.bio) { padding-block: 3cqw; }
   .screen:has(.bio) .subtitle { margin-bottom: 2cqw; }
   .command-list li { grid-template-columns: 8ch auto; line-height: 1.65; }
@@ -95,4 +114,37 @@ input:has(+ .cursor) { caret-color: transparent; }
 
 @media (max-width: 340px) {
   .command-list { font-size: 15px; }
+}
+
+.pixel-name {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+  color: #8cdaff;
+}
+
+.pixel-name.pixelated {
+  color: transparent;
+  image-rendering: pixelated;
+  mask: var(--letters) center / 100% 100% no-repeat;
+  background:
+    repeating-linear-gradient(90deg, #001b3b29 0 .35px, transparent .35px .0625em),
+    repeating-linear-gradient(#001b3b33 0 .45px, transparent .45px .0625em),
+    linear-gradient(105deg, transparent 41%, #3baaff 46%, #f3ffff 50%, transparent 56%) 125% 0 / 300% 100% no-repeat,
+    linear-gradient(#b2eaff, #57bcff);
+  animation: write-name .9s steps(54) both, sweep-name 7s steps(110) .15s infinite;
+}
+
+@keyframes write-name {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes sweep-name {
+  0% { background-position-x: 0, 0, 115%, 0; }
+  24%, 100% { background-position-x: 0, 0, -15%, 0; }
+}
+.paused .pixel-name { animation: none; }
+
+@media (forced-colors: active) {
+  .pixel-name.pixelated { color: CanvasText; mask: none; animation: none; }
 }

@@ -34,7 +34,7 @@ export default function App() {
         </header>
         <Terminal revision={revision} />
       </section>
-      <GraphicsPanel />
+      <GraphicsPanel paused={paused} />
     </main>
   )
 }

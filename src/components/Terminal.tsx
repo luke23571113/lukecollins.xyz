@@ -1,16 +1,18 @@
+import PixelName from './PixelName'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { commands, parseCommand, type Command } from '../utils/commands'
 import { profile } from '../data/profile'
+import { projects } from '../data/projects'
 import '../styles/terminal.css'
 
 type Entry = { input: string; command: Command | undefined }
 
 const profileLabels = { github: 'GitHub', linkedin: 'LinkedIn' }
 
-function ProfileLink({ name, shortcut = false }: { name: keyof typeof profileLabels; shortcut?: boolean }) {
+function ExternalLink({ href, label }: { href: string; label: string }) {
   return (
-    <a href={profile[name]} target="_blank" rel="noopener noreferrer">
-      {shortcut ? name : <>{profileLabels[name]} <span aria-hidden="true">↗</span></>}
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {label} <span aria-hidden="true">↗</span>
     </a>
   )
 }
@@ -32,21 +34,38 @@ function Output({ command, run }: { command?: Command; run: (name: string) => vo
       )
     case 'about':
       return <p className="bio">{profile.about}</p>
-    case 'resume':
+    case 'projects':
       return (
-        <a href={profile.resume} target="_blank" rel="noopener noreferrer">
-          Résumé (PDF) <span aria-hidden="true">↗</span>
-        </a>
+        <ul className="project-list" aria-label="Projects">
+          {projects.map(project => (
+            <li key={project.name}>
+              <ExternalLink href={project.url} label={project.name} />
+              <ul>
+                {project.notes.map(note => <li key={note}>{note}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
       )
+    case 'resume':
+      return <ExternalLink href={profile.resume} label="Résumé (PDF)" />
     case 'github':
     case 'linkedin':
-      return <ProfileLink name={command} />
+      return <ExternalLink href={profile[command]} label={profileLabels[command]} />
     default:
       return <p>Command not found. Type 'help' to see available commands.</p>
   }
 }
 
-const prompt = <span className="prompt" aria-hidden="true">visitor@luke:~$</span>
+function Prompt({ previous }: { previous?: Entry }) {
+  return (
+    <span className="prompt" aria-hidden="true">
+      luke <strong>::</strong> <span className="directory">~</span>{' '}
+      {previous && !previous.command && <span className="exit-code">127 </span>}
+      <span className="chevron">»</span>
+    </span>
+  )
+}
 
 export default function Terminal({ revision }: { revision: string }) {
   const [input, setInput] = useState('')
@@ -96,7 +115,7 @@ export default function Terminal({ revision }: { revision: string }) {
       }
     }}>
       <h1>
-        {revision === '3' ? 'Luke Collins' : (
+        {revision === '3' ? <PixelName /> : (
           <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />
         )}
       </h1>
@@ -105,20 +124,20 @@ export default function Terminal({ revision }: { revision: string }) {
       <p>Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
       <div className="shortcuts">
         <button onClick={() => run('about')}>about</button>
-        <ProfileLink name="github" shortcut />
-        <ProfileLink name="linkedin" shortcut />
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">github</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
       </div>
 
       <div role="log" aria-label="Command history" aria-live="polite">
         {entries.map((entry, index) => (
           <div className="entry" key={index}>
-            <p>{prompt} {entry.input}</p>
+            <p><Prompt previous={entries[index - 1]} /> {entry.input}</p>
             <Output command={entry.command} run={run} />
           </div>
         ))}
       </div>
       <form onSubmit={event => { event.preventDefault(); run(input) }}>
-        <label htmlFor="command">{prompt}</label>
+        <label htmlFor="command"><Prompt previous={entries.at(-1)} /></label>
         <div className="input-area">
           <input
             id="command"
