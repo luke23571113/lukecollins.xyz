@@ -91,13 +91,14 @@ input { width: 100%; outline: none; caret-color: var(--amber); display: block; }
   height: 76%;
   pointer-events: none;
   border: 1px solid var(--amber);
-}
-input:focus + .cursor {
   background-color: var(--amber);
   animation: blink 1.2s steps(1) infinite;
 }
 input:has(+ .cursor) { caret-color: transparent; }
-.paused input:focus + .cursor { animation: none; }
+.paused .cursor { animation: none; }
+@media (max-width: 560px), (pointer: coarse) {
+  input:not(:focus) + .cursor { background: transparent; animation: none; }
+}
 @keyframes blink { 70% { opacity: .35; } }
 
 @media (max-width: 820px), (orientation: portrait), (max-height: 520px) {

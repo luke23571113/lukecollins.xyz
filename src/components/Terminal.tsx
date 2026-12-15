@@ -1,5 +1,5 @@
 import PixelName from './PixelName'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { commands, parseCommand, type Command } from '../utils/commands'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
@@ -8,6 +8,7 @@ import '../styles/terminal.css'
 type Entry = { input: string; command: Command | undefined }
 
 const profileLabels = { github: 'GitHub', linkedin: 'LinkedIn' }
+const desktop = window.matchMedia('(min-width: 561px) and (pointer: fine)')
 
 function ExternalLink({ href, label }: { href: string; label: string }) {
   return (
@@ -77,8 +78,42 @@ export default function Terminal({ revision, booting }: { revision: string; boot
   const scrollArea = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!booting && window.matchMedia('(pointer: fine)').matches) {
-      field.current?.focus({ preventScroll: true })
+    const command = field.current
+    if (booting || !command) return
+
+    function focusPrompt() {
+      command?.focus({ preventScroll: true })
+      const area = scrollArea.current
+      if (area) area.scrollTop = area.scrollHeight
+    }
+
+    function handleClick(event: MouseEvent) {
+      const target = event.target
+      if (!(target instanceof Element) || event.defaultPrevented) return
+      if (target.closest('input, textarea, select, [contenteditable], a, label')) return
+      if (window.getSelection()?.toString()) return
+      if (target.closest('button') && (!desktop.matches || event.detail === 0)) return
+      if (desktop.matches || target.closest('.terminal')) focusPrompt()
+    }
+
+    function handleTyping(event: KeyboardEvent) {
+      if (!desktop.matches || event.defaultPrevented || event.isComposing) return
+      if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return
+      const target = event.target
+      if (target instanceof Element) {
+        if (target.closest('input, textarea, select, [contenteditable]')) return
+        if (event.key === ' ' && target.closest('button, a')) return
+      }
+      // let the browser insert the first character
+      focusPrompt()
+    }
+
+    if (desktop.matches) focusPrompt()
+    document.addEventListener('click', handleClick)
+    document.addEventListener('keydown', handleTyping)
+    return () => {
+      document.removeEventListener('click', handleClick)
+      document.removeEventListener('keydown', handleTyping)
     }
   }, [booting])
 
@@ -99,10 +134,10 @@ export default function Terminal({ revision, booting }: { revision: string; boot
     setEntries(command === 'clear' ? [] : [...entries, { input: text, command }])
     setHistory([...history, text])
     setPosition(history.length + 1)
-    if (window.matchMedia('(pointer: fine)').matches) field.current?.focus()
+    if (desktop.matches) field.current?.focus()
   }
 
-  function recall(event: KeyboardEvent<HTMLInputElement>) {
+  function recall(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
 
@@ -115,11 +150,7 @@ export default function Terminal({ revision, booting }: { revision: string; boot
   }
 
   return (
-    <div className="screen" ref={scrollArea} onClick={event => {
-      if (event.target === event.currentTarget && !window.getSelection()?.toString()) {
-        field.current?.focus()
-      }
-    }}>
+    <div className="screen" ref={scrollArea}>
       <h1>
         {revision === '3' ? <PixelName /> : (
           <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />
