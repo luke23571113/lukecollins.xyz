@@ -1,7 +1,7 @@
 export const projects = [
   {
     name: 'StrataStudio',
-    url: 'https://github.com/luke23571113/strata-studio',
+    url: 'https://strata-studio.app',
     notes: [
       'A 3D editor for procedural planets.',
       'Raise sea levels to reshape coastlines.',
