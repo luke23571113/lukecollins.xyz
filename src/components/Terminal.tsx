@@ -32,6 +32,12 @@ function Output({ command, run }: { command?: Command; run: (name: string) => vo
       )
     case 'about':
       return <p className="bio">{profile.about}</p>
+    case 'resume':
+      return (
+        <a href={profile.resume} target="_blank" rel="noopener noreferrer">
+          Résumé (PDF) <span aria-hidden="true">↗</span>
+        </a>
+      )
     case 'github':
     case 'linkedin':
       return <ProfileLink name={command} />
@@ -62,6 +68,9 @@ export default function Terminal({ revision }: { revision: string }) {
     if (!text) return
 
     const command = parseCommand(text)
+    if (command === 'resume') {
+      window.open(profile.resume, '_blank', 'noopener,noreferrer')
+    }
     setEntries(command === 'clear' ? [] : [...entries, { input: text, command }])
     setHistory([...history, text])
     setPosition(history.length + 1)
