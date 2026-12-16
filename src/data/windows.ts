@@ -6,7 +6,7 @@ export const desktopWindows = [
   {
     id: 'flyby',
     title: 'gravity assist',
-    label: 'Gravity assist with a solid green trail, dotted predicted path and a diamond at closest approach',
+    label: 'Gravity assist with a solid green trail, dotted predicted path and a diamond at periapsis, the closest approach to the planet',
   },
   { id: 'signals', title: 'signal monitor', label: 'Signal monitor' },
 ] as const

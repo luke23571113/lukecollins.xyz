@@ -116,7 +116,13 @@ function turnDiagram(ctx: Context, x: number, y: number, turn: number) {
 
 function drawFlyby(ctx: Context, width: number, t: number, state: Flight) {
   const { w, h } = spaceView(ctx, width, t, 345)
-  const center = w * .61 + 9 * sin(t * .23)
+  const scale = w / 360
+  const fontSize = Math.max(14, Math.min(20, 10 * h / ctx.canvas.clientHeight))
+  const label = 'Periapsis'
+  ctx.font = `${fontSize}px "MesloLGS NF", monospace`
+  const labelWidth = ctx.measureText(label).width
+  const rightLimit = w - state.route[80][0] * scale - labelWidth - 30
+  const center = Math.min(w * .61, rightLimit) + 9 * sin(t * .23)
   const horizon = h / 2 + 4 * sin(t * .17)
   const vanishing = w * .48 + 78 * sin(t * .23)
   for (let i = -16; i <= 16; i++) {
@@ -127,7 +133,6 @@ function drawFlyby(ctx: Context, width: number, t: number, state: Flight) {
     path(ctx, [[0, y], [w, y]], dim, .8)
   }
 
-  const scale = w / 360
   const arc = Math.min(122, h * .325)
   const project = ([x, y]: Point): Point => [center + x * scale, horizon - arc * Math.atan(y / 110)]
   const route = state.route.map(project)
@@ -138,8 +143,6 @@ function drawFlyby(ctx: Context, width: number, t: number, state: Flight) {
   const periapsis = route[80][0]
   ctx.save()
   ctx.globalAlpha = Math.min(1, (260 + position[0]) / 36)
-  const fontSize = Math.max(14, Math.min(20, 10 * h / ctx.canvas.clientHeight))
-  ctx.font = `${fontSize}px "MesloLGS NF", monospace`
   turnDiagram(ctx, w * .1, horizon - 35, state.turn)
   for (const i of [7, 16, 32, 54]) {
     const [gx] = route[i]
@@ -173,7 +176,7 @@ function drawFlyby(ctx: Context, width: number, t: number, state: Flight) {
   ctx.translate(periapsis, horizon)
   path(ctx, [[0, -6], [6, 0], [0, 6], [-6, 0]], ice, 1.6, '#001921')
   ctx.fillStyle = ice
-  ctx.fillText('Pe', 13, fontSize / 3)
+  ctx.fillText(label, 13, -5)
   ctx.restore()
   const [px, py] = project(state.at(state.angle - .005))
   ship(ctx, x, y, Math.atan2(y - py, x - px), 8)
