@@ -95,3 +95,22 @@ test('all 120 close orders preserve registry order and end on an empty desktop',
   }
   assert.equal(visit(initialDesktop), 120)
 })
+
+test('the launcher restores a closed window in order and toggles an open window', () => {
+  const launch = { type: 'launch', id: 'relay' }
+  const restored = desktopReducer({ open: ['lunar', 'signals'], maximized: 'signals' }, launch)
+  assert.deepEqual(restored, { open: ['lunar', 'relay', 'signals'], maximized: null })
+  const focused = desktopReducer(restored, launch)
+  assert.equal(focused.maximized, 'relay')
+  assert.deepEqual(desktopReducer(focused, launch), restored)
+  assert.deepEqual(desktopReducer({ open: [], maximized: null }, launch).open, ['relay'])
+})
+
+test('view keys work from an empty desktop and respect phone visibility', () => {
+  const empty = { open: [], maximized: null }
+  const view = key => desktopReducer(empty, { type: 'view', key })
+  assert.deepEqual(view('1'), initialDesktop)
+  assert.deepEqual(view('2'), { open: ['terminal'], maximized: null })
+  assert.deepEqual(view('3'), { open: all.slice(1), maximized: null })
+  assert.deepEqual(getLayout(view('3').open, null, 'phone').visible, ['lunar', 'relay'])
+})

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useReducer, useRef, useState } from 'react'
 import type { WindowId } from '../data/windows'
-import { desktopReducer, getLayout, getPreset, initialDesktop } from '../utils/layout'
+import { desktopReducer, getLayout, getPreset, initialDesktop, type DesktopAction } from '../utils/layout'
 
 const currentPreset = () => getPreset(window.innerWidth, window.innerHeight)
 
@@ -48,14 +48,15 @@ export default function useDesktop(paused: boolean) {
   const focusTerminal = keyboard && open.includes('terminal') && (!maximized || maximized === 'terminal')
   const layout = getLayout(open, focusTerminal ? 'terminal' : maximized, preset)
 
-  function change(type: 'toggle' | 'close', id: WindowId) {
+  function change(action: DesktopAction) {
     if (!paused && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       for (const frame of desktop.current!.querySelectorAll<HTMLElement>('.frame:not([hidden])')) {
         previousBounds.current.set(frame, frame.getBoundingClientRect())
       }
     }
-    nextFocus.current = type === 'close' ? 'first' : id
-    dispatch({ type, id })
+    if (action.type === 'close') nextFocus.current = 'first'
+    if (action.type === 'toggle') nextFocus.current = action.id
+    dispatch(action)
   }
 
   useLayoutEffect(() => {
@@ -81,5 +82,5 @@ export default function useDesktop(paused: boolean) {
     previousBounds.current.clear()
   }, [state])
 
-  return { ...layout, desktop, preset, maximized, focusTerminal, change }
+  return { ...layout, desktop, preset, open, maximized, focusTerminal, change }
 }

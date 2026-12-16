@@ -49,8 +49,11 @@
   to { clip-path: inset(-20px); }
 }
 
+[data-booting] .launcher { animation: reveal .25s steps(6) 2.2s both; }
+
 @media (prefers-reduced-motion: reduce) {
   .startup { animation-duration: 1ms; }
+  [data-booting] .launcher,
   [data-booting] .frame,
   [data-booting] .screen > * { animation-duration: 1ms !important; }
 }

@@ -7,8 +7,10 @@ type Desktop = {
   maximized: WindowId | null
 }
 
-type Action =
-  | { type: 'close' | 'toggle'; id: WindowId }
+export type ViewKey = '1' | '2' | '3'
+export type DesktopAction =
+  | { type: 'close' | 'toggle' | 'launch'; id: WindowId }
+  | { type: 'view'; key: ViewKey }
   | { type: 'resize'; preset: Preset }
 
 const order = desktopWindows.map(panel => panel.id)
@@ -21,19 +23,27 @@ export function getPreset(width: number, height: number): Preset {
   return 'wide'
 }
 
-function eligible(id: WindowId, preset: Preset) {
+export function eligible(id: WindowId, preset: Preset) {
   if (preset === 'phone' || preset === 'short') return id !== 'flyby' && id !== 'signals'
   return true
 }
 
-export function desktopReducer(state: Desktop, action: Action): Desktop {
+export function desktopReducer(state: Desktop, action: DesktopAction): Desktop {
   const { open, maximized } = state
+  if (action.type === 'view') {
+    if (action.key === '1') return initialDesktop
+    if (action.key === '2') return { open: ['terminal'], maximized: null }
+    return { open: order.filter(id => id !== 'terminal'), maximized: null }
+  }
   if (action.type === 'resize') {
     // a smaller viewport can hide an instrument without closing it
     if (maximized && !eligible(maximized, action.preset)) return { open, maximized: null }
     return state
   }
-  if (!open.includes(action.id)) return state
+  if (!open.includes(action.id)) {
+    if (action.type !== 'launch') return state
+    return { open: order.filter(id => id === action.id || open.includes(id)), maximized: null }
+  }
   if (action.type === 'close') {
     return {
       open: open.filter(id => id !== action.id),

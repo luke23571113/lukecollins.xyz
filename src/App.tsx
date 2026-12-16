@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Boot from './components/Boot'
 import GraphicsPanel from './components/GraphicsPanel'
+import Launcher from './components/Launcher'
 import ProgramWindow from './components/ProgramWindow'
 import Terminal from './components/Terminal'
 import WindowBar from './components/WindowBar'
@@ -19,7 +20,7 @@ export default function App() {
   const [stage, setStage] = useState<number | null>(0)
   const [program, setProgram] = useState<Program>()
   const booting = stage !== null
-  const { desktop, visible, areas, preset, maximized, focusTerminal, change } = useDesktop(paused)
+  const { desktop, visible, areas, preset, open, maximized, focusTerminal, change } = useDesktop(paused)
   const programTrigger = useRef<HTMLElement | null>(null)
 
   function openProgram(file: Program) {
@@ -58,29 +59,32 @@ export default function App() {
     <>
       <main ref={desktop} tabIndex={-1} aria-label="Workstation"
         className={paused ? 'workstation paused' : 'workstation'}
-        style={{ gridTemplateAreas: areas }}
         data-revision={revision} data-preset={preset} data-count={visible.length}
         data-terminal={visible.includes('terminal')} data-maximized={!!maximized || focusTerminal}
         inert={booting} data-booting={booting || undefined}>
         {booting && <Boot reducedMotion={paused} />}
-        {desktopWindows.map(({ id, title, label }, index) => {
-          const hidden = !visible.includes(id)
-          const waiting = booting && stage <= index
-          const stopped = paused || hidden
-          return (
-            <section key={id} className={`${id} frame`} aria-label={label}
-              data-window={id} data-waiting={waiting} hidden={hidden} style={{ gridArea: id }}>
-              <WindowBar title={title} name={id === 'terminal' ? 'terminal' : title}
-                maximized={maximized === id}
-                onToggle={() => change('toggle', id)} onClose={() => change('close', id)}
-                paused={paused} onPlayback={id === visible[0] ? () => setPaused(!paused) : undefined} />
-              {id === 'terminal'
-                ? <Terminal revision={revision} paused={stopped} enabled={!booting && !program && !hidden}
-                    openProgram={openProgram} />
-                : <GraphicsPanel id={id} paused={stopped} />}
-            </section>
-          )
-        })}
+        <Launcher preset={preset} open={open} maximized={maximized} enabled={!booting && !program}
+          change={change} openProgram={openProgram} />
+        <div className="window-grid" style={{ gridTemplateAreas: areas }}>
+          {desktopWindows.map(({ id, title, label }, index) => {
+            const hidden = !visible.includes(id)
+            const waiting = booting && stage <= index
+            const stopped = paused || hidden
+            return (
+              <section key={id} className={`${id} frame`} aria-label={label}
+                data-window={id} data-waiting={waiting} hidden={hidden} style={{ gridArea: id }}>
+                <WindowBar title={title} name={id === 'terminal' ? 'terminal' : title}
+                  maximized={maximized === id}
+                  onToggle={() => change({ type: 'toggle', id })} onClose={() => change({ type: 'close', id })}
+                  paused={paused} onPlayback={id === visible[0] ? () => setPaused(!paused) : undefined} />
+                {id === 'terminal'
+                  ? <Terminal revision={revision} paused={stopped} enabled={!booting && !program && !hidden}
+                      openProgram={openProgram} />
+                  : <GraphicsPanel id={id} paused={stopped} />}
+              </section>
+            )
+          })}
+        </div>
       </main>
       {program && <ProgramWindow program={program} paused={paused} close={() => setProgram(undefined)} />}
     </>

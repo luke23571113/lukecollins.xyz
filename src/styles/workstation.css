@@ -8,11 +8,18 @@
 
 .workstation {
   --caption: 12px;
+  --rail: clamp(42px, 5.4svh, 54px);
   position: relative;
   display: grid;
-  width: min(92vw, 940px);
+  width: min(100%, 92vw + var(--rail) + 8px, 1002px);
+  grid-template: minmax(0, 1fr) / var(--rail) minmax(0, 1fr);
   height: 100%;
   gap: 8px;
+}
+
+.window-grid {
+  display: grid;
+  gap: inherit;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-rows: minmax(0, 1fr);
 }
@@ -37,28 +44,38 @@
   --caption: clamp(12px, 1.1vw, 15px);
   --upper: clamp(205px, min(22vw, 31svh), 298px);
   --lower: clamp(158px, min(18vw, 25svh), 255px);
-  width: min(90vw, 1280px, 150svh);
+  --bottom-row: min(var(--lower), 29%);
+  width: min(100%, min(90vw, 1280px, 150svh) + var(--rail) + 8px);
   height: min(100%, 2 * var(--upper) + var(--lower) + 16px);
 }
 
-:is([data-preset="wide"], [data-preset="short"])[data-terminal="true"]:not([data-count="1"], [data-count="5"]) {
+:is([data-preset="wide"], [data-preset="short"])[data-terminal="true"]:not([data-count="1"], [data-count="5"]) .window-grid {
   grid-template-columns: minmax(0, 2fr) minmax(min(148px, 46%), 1fr);
 }
 
-.workstation[data-preset="wide"][data-count="5"] {
-  grid-template-columns: minmax(0, 50fr) minmax(0, 18fr) minmax(0, 32fr);
+.workstation[data-preset="wide"][data-count="5"] .window-grid {
+  /* the side tiles grow taller as the bottom row shrinks */
+  grid-template-columns: minmax(0, 50fr) minmax(0, 31.5fr) minmax(141px, 18.5fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr)) calc(var(--bottom-row) * .65);
 }
 
-.workstation[data-preset="wide"][data-terminal="true"]:is([data-count="4"], [data-count="5"]) {
-  grid-template-rows: repeat(2, minmax(0, 1fr)) min(var(--lower), 29%);
+.workstation[data-preset="wide"][data-terminal="true"][data-count="4"] .window-grid {
+  grid-template-rows: repeat(2, minmax(0, 1fr)) var(--bottom-row);
 }
 
-.workstation[data-preset="narrow"][data-terminal="true"]:not([data-count="1"]) {
+.workstation[data-preset="narrow"][data-terminal="true"]:not([data-count="1"]) .window-grid {
   grid-template-rows: minmax(0, 2fr);
 }
 
-.workstation[data-preset="phone"][data-terminal="true"]:not([data-count="1"]) {
+.workstation[data-preset="phone"][data-terminal="true"]:not([data-count="1"]) .window-grid {
   grid-template-rows: minmax(0, 1fr) min(34%, (92vw - 8px) / 2.84);
+}
+
+@media (orientation: portrait) {
+  .workstation {
+    width: min(92vw, 940px);
+    grid-template: 46px minmax(0, 1fr) / minmax(0, 1fr);
+  }
 }
 
 .workstation[data-maximized="true"] {
