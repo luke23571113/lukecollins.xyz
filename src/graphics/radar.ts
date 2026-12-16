@@ -92,13 +92,14 @@ function scope(ctx: Context, radius: number, t: number, ink: number) {
 
     const distance = 1 - .68 * (progress - since / period)
     const [x, y] = point(sweep - since * sweepSpeed, distance)
+    const dot = 4 + 1.5 * ink
     ctx.globalAlpha = Math.min(1, (.85 - since) / .65)
     ctx.fillStyle = red
     ctx.beginPath()
-    ctx.arc(x, y, 2.5 + ink, 0, tau)
+    ctx.arc(x, y, dot, 0, tau)
     ctx.fill()
-    ctx.globalAlpha = Math.max(0, 1 - since / .5)
-    ring(ctx, x, y, 5 + since * 21, '#ff9175', 1.5 * ink)
+    ctx.globalAlpha = Math.max(0, 1 - since / .65)
+    ring(ctx, x, y, dot + 3 + since * 30, '#ff9175', 2 * ink)
   }
   ctx.globalAlpha = 1
   ctx.save()
@@ -120,14 +121,18 @@ export function createRadar(): Scene {
     ctx.translate(w / 2, h / 2)
     const radius = Math.min(w * .33, 251)
     const ink = Math.max(1, Math.min(2, 155 / ctx.canvas.clientHeight))
-    scope(ctx, radius, t, ink)
     const scale = Math.min(1.2, w / 550)
     const count = w > 850 ? rocks.length : 8
     for (let i = 0; i < count; i++) {
       const { x, y, size, draw } = rocks[i]
       const u = x * w / 2 + 5 * scale * sin(t * .14 + y)
-      const v = y * h / 200 + 4 * cos(t * .19 + size)
+      // closer rocks pass faster and wrap fully outside the tile
+      const margin = size * scale * 1.4 + ink
+      const travel = h * t * (.028 + size * .0015)
+      const start = h * (.5 + y / 200) + margin
+      const v = (start + travel) % (h + 2 * margin) - h / 2 - margin
       draw(ctx, u, v, size * scale, t, ink)
     }
+    scope(ctx, radius, t, ink)
   }
 }

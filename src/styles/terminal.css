@@ -31,10 +31,10 @@ h1 img { display: block; width: 88%; margin-inline: auto; }
 .subtitle {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  gap: .35em .6em;
-  margin-top: .75em;
+  gap: .5em;
+  margin-top: 1.25em;
   font-size: clamp(14px, 2.3cqw, 20px);
 }
 .divider {
@@ -233,35 +233,39 @@ input { width: 100%; outline: none; display: block; }
   display: inline-flex;
   align-items: center;
   gap: .44em;
-  padding-bottom: .24em;
-  margin-bottom: -.24em;
+  padding: .3em .6em;
+  line-height: 1.25;
+  border-radius: .32em;
+  background: color-mix(in srgb, var(--led) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--led) 82%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--led) 12%, transparent),
+    0 0 5px color-mix(in srgb, var(--led) 25%, transparent);
 }
-.subject-cs { color: #80dfff; }
-.subject-mad { color: var(--amber); --delay: .15s; }
+.subject-cs { color: #80dfff; --led: #25baff; }
+.subject-mad { color: var(--amber); --led: #ff9e39; }
 .subject-join { color: #c89aff; }
-.subject::before, .subject::after {
+.subject::after {
   content: '';
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: currentColor;
-  box-shadow: 0 0 .45em currentColor;
-  transform-origin: left;
-  animation: major-rule .65s ease-out calc(var(--start, 0s) + var(--delay, 0s)) both;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+  background: linear-gradient(110deg, transparent 38%, currentColor 46%, white 50%, currentColor 54%, transparent 62%);
+  background-size: 300% 100%;
+  animation: subject-pulse 4.8s linear infinite;
 }
-.subject::before {
-  height: 3px;
-  bottom: -1px;
-  background: linear-gradient(90deg, currentColor 3px, transparent 3px calc(100% - 3px), currentColor 0);
-  box-shadow: none;
+.subject-mad::after { animation-delay: -2.4s; }
+@keyframes subject-pulse {
+  0% { background-position: 100% 0; opacity: 0; }
+  24%, 49% { opacity: .8; }
+  36% { opacity: .35; }
+  72%, 100% { background-position: 0 0; opacity: 0; }
 }
-[data-booting] .subtitle { --start: 3.84s; }
-@keyframes major-rule { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
-.paused .subject::before, .paused .subject::after { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .subject::before, .subject::after, .mini-cursor, .film-strip { animation: none; }
+@container (max-width: 450px) {
+  .subtitle { margin-top: 1em; gap: .38em; }
+  .subject { padding: .22em .45em; }
 }
 .subject svg { width: 1.1em; height: 1em; flex: none; }
 .mini-cursor { animation: blink 1.8s steps(1) infinite; }
@@ -269,7 +273,10 @@ input { width: 100%; outline: none; display: block; }
 @keyframes advance-film {
   to { stroke-dashoffset: -4; }
 }
-.paused :is(.mini-cursor, .film-strip) { animation-play-state: paused; }
+.paused :is(.mini-cursor, .film-strip), .paused .subject::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .subject::after, .mini-cursor, .film-strip { animation: none; }
+}
 
 .file-list { display: flex; list-style: none; padding: 0; flex-wrap: wrap; gap: .4em 1.5em; }
 .file-list.long { display: block; font-size: .88em; line-height: 1.8; }

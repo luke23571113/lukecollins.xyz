@@ -23,25 +23,29 @@
   min-width: 0;
   display: flex;
   align-items: center;
+  gap: .38em;
   padding-left: .65em;
-  white-space: nowrap;
   overflow: hidden;
 }
-.terminal .window-title { padding-left: 2.3cqw; gap: .4em; }
-.terminal .window-title svg { flex: none; width: 1em; }
+.terminal .window-title { padding-left: 2.3cqw; }
 
 .window-bar button {
   flex: none;
   display: grid;
   place-items: center;
   width: var(--button-width);
-  height: var(--bar-height);
+  min-height: var(--bar-height);
   color: inherit;
 }
 .window-bar svg {
   width: clamp(13px, .85em, 16px);
   aspect-ratio: 1;
   pointer-events: none;
+}
+.window-title svg {
+  flex: none;
+  width: max(12px, 1.05em);
+  stroke-width: 2;
 }
 .window-bar button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (hover: hover) {
@@ -68,12 +72,13 @@
 
 /* reserve space for both controls on a paired phone tile */
 @container (max-width: 280px) {
-  .window-title { padding-left: 5px; font-size: clamp(11px, 7cqw, 13px); }
+  .window-title { padding-left: 4px; gap: .25em; font-size: clamp(10px, 6.4cqw, 13px); }
   .terminal .window-title { font-size: clamp(11px, 5.9cqw, 14px); }
-  .window-bar button { width: min(var(--button-width), 21cqw); }
+  .window-bar button { width: min(var(--button-width), 19cqw); }
   .window-bar:has([data-action="playback"]) button { width: min(var(--button-width), 14cqw); }
 }
 @container (max-width: 184px) {
+  .window-title { letter-spacing: -.02em; }
   .terminal .window-bar { flex-wrap: wrap; justify-content: flex-end; }
   .terminal .window-title { flex-basis: 100%; min-height: 16px; }
   .terminal .window-bar:has([data-action="playback"]) button { width: 44px; }

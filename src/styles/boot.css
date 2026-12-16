@@ -22,7 +22,7 @@
 }
 [data-booting][data-revision="3"] h1 {
   animation-name: led-reveal;
-  animation-timing-function: steps(104);
+  animation-timing-function: steps(102);
 }
 [data-booting] .screen .subtitle { animation-delay: 3.64s; }
 [data-booting] .screen .divider { animation-delay: 3.8s; }

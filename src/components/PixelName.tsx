@@ -17,17 +17,17 @@ const rows = [
   '##########  ..######  ##....##  ..######       ..#####..  ..####..  .###  .###  ##  ##....##  ######..',
 ]
 
-const columns = rows[0].length + 2
+const columns = rows[0].length
 const sweepPeriod = 4.8
 const violetSpacing = columns / 3
-const glints = [[13, 5], [33, 9], [56, 3], [69, 10], [88, 5]]
+const glints = [[13, 5], [33, 9], [55, 3], [69, 10], [88, 5]]
 // smaller glints between passes of the white crest
 const sparks = [
   { x: 75, y: 6, phase: .1 },
   { x: 23, y: 4, phase: .28 },
   { x: 97, y: 8, phase: .42 },
-  { x: 49, y: 6, phase: .6 },
-  { x: 2, y: 4, phase: .7 },
+  { x: 48, y: 6, phase: .6 },
+  { x: 1, y: 4, phase: .7 },
   { x: 59, y: 11, phase: .9 },
 ]
 const blues = [
@@ -38,11 +38,8 @@ const blues = [
 ]
 
 const pixels = rows.flatMap((row, y) => {
-  // step the slant by whole columns
-  const shift = Math.floor((rows.length - 1 - y) / 5)
-  return [...row].flatMap((cell, index) => {
+  return [...row].flatMap((cell, x) => {
     if (cell !== '#') return []
-    const x = index + shift
     const ripple = x * .14 + y * .34
     // stagger nearby pixels so each spark spreads outward
     const spark = sparks.find(s => Math.hypot(x - s.x, y - s.y) < 5)
@@ -102,9 +99,9 @@ export default function PixelName({ paused }: { paused: boolean }) {
 
     const paint = () => {
       if (!step) return
-      const size = Math.max(1, Math.round(step * .61))
-      const inset = Math.floor((step - size) / 2)
-      const center = inset + size / 2
+      const size = step * .73
+      const inset = (step - size) / 2
+      const center = step / 2
       const time = elapsed.current / sweepPeriod
       const angle = time * Math.PI * 2
       const crest = columns * (time + .36)

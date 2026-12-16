@@ -75,6 +75,9 @@
 }
 
 @media (orientation: portrait) {
-  #root { padding-block: clamp(8px, 3svh, 30px); }
   .workstation[data-maximized="false"] { width: min(92vw, 940px); }
+}
+
+@media (orientation: portrait) and (min-height: 621px) {
+  #root { padding-block: min(3svh, 30px); }
 }

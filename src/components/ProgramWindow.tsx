@@ -122,7 +122,7 @@ export default function ProgramWindow({ program, paused, close }: Props) {
     <dialog className="program" ref={dialog} aria-label={program} data-maximized={maximized}
       onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <WindowBar title={`~/${program}`} name={program} maximized={maximized}
+      <WindowBar title={`~/${program}`} icon={program} name={program} maximized={maximized}
         onToggle={() => setMaximized(!maximized)} onClose={close}
         paused={stopped} onPlayback={secret ? undefined : () => setStopped(!stopped)} />
       {secret ? <div className="viewport" /> : <>

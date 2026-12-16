@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
+import AppIcon, { type AppIconId } from './AppIcon'
 import '../styles/window-bar.css'
 
 type Props = {
   title: string
-  icon?: ReactNode
+  icon: AppIconId
   name?: string
   maximized: boolean
   onToggle: () => void
@@ -19,7 +19,8 @@ export default function WindowBar({ title, icon, name = title, maximized, onTogg
   return (
     <header className="window-bar">
       <span className="window-title" onDoubleClick={onToggle} title={`Double-click to ${resizeLabel.toLowerCase()}`}>
-        {icon}{title}
+        <AppIcon id={icon} />
+        {title}
       </span>
       {onPlayback && (
         <button type="button" data-action="playback" onClick={onPlayback} aria-label={playbackLabel} title={playbackLabel}>
