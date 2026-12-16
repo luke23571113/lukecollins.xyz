@@ -101,9 +101,6 @@ export default function Terminal({ revision, paused, enabled, onTerminalOnly, op
 
     const command = parseCommand(text)
     if (command.name === 'run') openProgram(command.file)
-    if (command.name === 'resume') {
-      window.open(profile.resume, '_blank', 'noopener,noreferrer')
-    }
     const hint = command.name === 'help' && !command.topic && !history.some(item => item.toLowerCase() === 'help')
     setEntries(command.name === 'clear' ? [] : [...entries, { input: text, command, hint }])
     setHistory([...history, text])
@@ -154,7 +151,6 @@ export default function Terminal({ revision, paused, enabled, onTerminalOnly, op
         <span>
           <a href={profile.github} target="_blank" rel="noopener noreferrer">github</a>
           <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
-          <a href={profile.resume} target="_blank" rel="noopener noreferrer">resume</a>
         </span>
       </div>
 

@@ -2,11 +2,10 @@ export const commands = [
   { name: 'help', description: 'List commands', details: 'Use help <command> for details. Try help ls.' },
   { name: 'about', description: 'Meet Luke', details: 'Read about Luke’s studies and interests.' },
   { name: 'projects', description: 'Browse projects', details: 'List projects with short descriptions and links to explore them.' },
-  { name: 'resume', description: 'Open resume (PDF)', details: 'Open the resume in a new tab. You can also type ./resume.pdf.' },
   { name: 'github', description: 'View my code', details: 'Show a link to Luke’s GitHub profile.' },
   { name: 'linkedin', description: 'Connect with me', details: 'Show a link to Luke’s LinkedIn profile.' },
   { name: 'clear', description: 'Clear the terminal', details: 'Clear the screen. Previous commands are still available with the arrow keys.' },
-  { name: 'open', description: 'Open a file', details: 'Use open <file> to launch a program or open resume.pdf in a new tab. Try open ship.sh.' },
+  { name: 'open', description: 'Open a file', details: 'Use open <file> to launch a program. Try open ship.sh.' },
   { name: 'ls', description: 'List files', details: 'ls [-la] lists files in ~. Use -l for permissions and sizes, -a for hidden files, or -la for both.' },
   { name: 'sh', description: 'Run a file', details: 'Run sh <file> or ./<file>. Try sh ship.sh to inspect a spacecraft or sh jump.sh to steer through a jump corridor.' },
 ] as const
@@ -14,11 +13,10 @@ export const commands = [
 export const files = [
   { name: 'ship.sh', size: '8K' },
   { name: 'jump.sh', size: '4K' },
-  { name: 'resume.pdf', size: '127K' },
   { name: '.secret.sh', size: '0' },
 ] as const
 
-export type Program = Exclude<(typeof files)[number]['name'], 'resume.pdf'>
+export type Program = (typeof files)[number]['name']
 type CommandName = (typeof commands)[number]['name']
 export type Command =
   | { name: 'help'; topic?: string }
@@ -41,12 +39,10 @@ export function parseCommand(input: string): Command {
     }
     return { name: 'ls', all: args.some(arg => arg.includes('a')), long: args.some(arg => arg.includes('l')) }
   }
-  if (/^(?:\.\/)?resume(?:\.pdf)?$/.test(value)) return { name: 'resume' }
 
   const file = value.replace(/^(?:sh|open)\s+/, '').replace(/^\.\//, '')
   const match = files.find(entry => entry.name === file)
-  if (name === 'open' && match?.name === 'resume.pdf') return { name: 'resume' }
-  if (match && match.name !== 'resume.pdf') return { name: 'run', file: match.name }
+  if (match) return { name: 'run', file: match.name }
   if (name === 'open' && args.length) return { name: 'error', message: "File not found. Type 'ls' to list files." }
   if (name === 'sh' && args.length) return { name: 'error', message: "Can't run that file. Type 'ls' to list files." }
   const cmd = commands.find(cmd => cmd.name === value)

@@ -45,10 +45,8 @@ export default function CommandOutput({ entry, run }: { entry: Entry; run: (name
           <ul className={command.long ? 'file-list long' : 'file-list'}>
             {files.filter(file => command.all || !file.name.startsWith('.')).map(file => (
               <li key={file.name}>
-                {command.long && <span>{file.name === 'resume.pdf' ? '-rw-r--r--' : '-rwxr-xr-x'}  luke {file.size.padStart(4)} </span>}
-                {file.name === 'resume.pdf'
-                  ? <ExternalLink href={profile.resume} label={file.name} />
-                  : <button onClick={() => run(`sh ${file.name}`)}>{file.name}</button>}
+                {command.long && <span>-rwxr-xr-x  luke {file.size.padStart(4)} </span>}
+                <button onClick={() => run(`sh ${file.name}`)}>{file.name}</button>
               </li>
             ))}
           </ul>
@@ -73,8 +71,6 @@ export default function CommandOutput({ entry, run }: { entry: Entry; run: (name
           ))}
         </ul>
       )
-    case 'resume':
-      return <ExternalLink href={profile.resume} label="Resume (PDF)" />
     case 'github':
     case 'linkedin':
       return <ExternalLink href={profile[command.name]} label={profileLabels[command.name]} />
