@@ -1,19 +1,41 @@
-import { blue, globe, ice, mid, path, red, ring, stars, tau, type Point, type Scene } from './drawing'
+import { blue, globe, green, ice, mid, path, red, ring, simulate, stars, tau, type Context, type Point } from './drawing'
 
 const { cos, sin } = Math
 
-export const downlink: Scene = (ctx, w, t) => {
+type Link = { pulses: number[]; next: number; impact: number; phase: number }
+
+export function createDownlink() {
+  const state = { pulses: [.8, .56, .32, .08], next: .32, impact: .1, phase: 0 }
+  return simulate(state, (link, dt) => {
+    link.phase += dt * .34
+    link.next -= dt
+    link.impact *= Math.exp(-dt * 5)
+    if (link.next <= 0) {
+      link.pulses.push(0)
+      link.next += .46 + .08 * sin(link.phase * 4)
+    }
+    for (let i = 0; i < link.pulses.length; i++) link.pulses[i] += dt * .52
+    if (link.pulses[0] >= 1) {
+      link.pulses.shift()
+      link.impact = 1
+    }
+  }, drawDownlink)
+}
+
+function drawDownlink(ctx: Context, w: number, t: number, link: Link) {
   stars(ctx, w, t)
-  const x = w * .37 + 5 * sin(.52 * t)
-  const y = 90 + 5 * cos(.61 * t)
-  const targetX = w - 59 + 10 * sin(t * .34)
+  const x = w * .365 + 5 * sin(.52 * t)
+  const y = 96 + 4 * cos(.61 * t)
+  const targetX = w - 59 + 10 * sin(link.phase)
   const targetY = 222 - Math.sqrt(92 ** 2 - (targetX - w) ** 2)
-  const distance = Math.hypot(targetX - x, targetY - y)
+  const scale = Math.min(1, w / 310)
+  const distance = Math.hypot(targetX - x, targetY - y) / scale
   const pitch = .69 + .14 * sin(.58 * t)
   const roll = .72 + .16 * sin(.46 * t)
 
   globe(ctx, w, 222, 92, .09 * t, -.26, .2, 24)
   ctx.translate(x, y)
+  ctx.scale(scale, scale)
   ctx.rotate(Math.atan2(targetY - y, targetX - x))
 
   // the local z axis runs through the feed and the ground station
@@ -29,7 +51,7 @@ export const downlink: Scene = (ctx, w, t) => {
       const a = side * u
       return project(a * cos(roll) - v * sin(roll), a * sin(roll) + v * cos(roll), -24)
     }
-    const length = Math.min(102, w * .325)
+    const length = 94
     path(ctx, [panel(0, -3), panel(39, -3), panel(39, 3), panel(0, 3)], blue, 1.4, '#00112a')
     path(ctx, [panel(37, -15), panel(length, -15), panel(length, 15), panel(37, 15)], blue, 1.55, '#000814')
     for (let i = 1; i < 6; i++) {
@@ -69,19 +91,21 @@ export const downlink: Scene = (ctx, w, t) => {
 
   const start = feed[0] + 6
   ctx.setLineDash([3, 5])
-  path(ctx, [[start, 0], [distance, 0]], mid, 1.3)
+  path(ctx, [[start, 0], [distance, 0]], '#279359', 1.3)
   ctx.setLineDash([])
-  for (let i = 0; i < 4; i++) {
-    const phase = (t * .52 + i / 4) % 1
+  for (const phase of link.pulses) {
     const radius = 9 + phase * 17
     const pos = start + (distance - start) * phase
+    ctx.globalAlpha = Math.min(1, phase * 12, (1 - phase) * 9)
     ctx.beginPath()
     ctx.ellipse(pos - radius * .58, 0, radius * .58, radius, 0, -1.2, 1.2)
-    ctx.strokeStyle = i === 0 ? ice : blue
+    ctx.strokeStyle = green
     ctx.lineWidth = 2.2
     ctx.stroke()
   }
-  ring(ctx, distance, 0, 5 + (t * 1.04 % 1) * 8, blue, 1.3)
-  ctx.fillStyle = red
+  ctx.globalAlpha = Math.sqrt(link.impact)
+  ring(ctx, distance, 0, 6 + (1 - link.impact) * 13, green, 1.6)
+  ctx.globalAlpha = 1
+  ctx.fillStyle = green
   ctx.fillRect(distance - 3, -3, 6, 6)
 }

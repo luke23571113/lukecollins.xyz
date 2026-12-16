@@ -1,6 +1,6 @@
-import { blue, dim, globe, ice, mid, path, red, stars, type Context, type Point, type Scene } from './drawing'
+import { blue, dim, globe, green, ice, mid, path, red, simulate, stars, type Context, type Point } from './drawing'
 
-const { sin, cos, PI } = Math
+const { sin, cos, PI, sqrt, acos } = Math
 
 function ship(ctx: Context, x: number, y: number, heading: number, size: number) {
   ctx.save()
@@ -12,52 +12,90 @@ function ship(ctx: Context, x: number, y: number, heading: number, size: number)
   ctx.restore()
 }
 
-export const lunarOrbit: Scene = (ctx, w, t) => {
+type Orbit = { moon: number; fleet: number; tilt: number }
+
+export function createLunarOrbit() {
+  return simulate({ moon: .2, fleet: 2.2, tilt: -.22 }, (state, dt) => {
+    state.moon += dt * .28
+    state.fleet += dt * (.46 + .08 * cos(state.moon - state.fleet))
+    state.tilt += dt * .024 * cos(state.moon * .81)
+  }, drawOrbit)
+}
+
+function drawOrbit(ctx: Context, w: number, t: number, state: Orbit) {
   stars(ctx, w, t)
-  const radius = Math.min(73, w * .23)
-  const axis = w * .43
-  const angle = t * .28 - .22
-  const tilt = -.22 + .07 * sin(t * .3)
-  ctx.translate(w / 2, 101)
-  ctx.rotate(tilt)
+  const radius = Math.min(71, w * .22)
+  const axis = Math.min(w * .39, 177)
+  const height = 32 + 5 * sin(t * .21)
+  ctx.translate(w / 2, 100)
+  ctx.rotate(state.tilt)
 
   function orbit(start: number, color: string) {
     ctx.beginPath()
-    ctx.ellipse(0, 0, axis, 34, 0, start, start + PI)
+    ctx.ellipse(0, 0, axis, height, 0, start, start + PI)
     ctx.strokeStyle = color
-    ctx.lineWidth = 1.15
+    ctx.lineWidth = 1.25
     ctx.stroke()
   }
 
   function moon() {
-    globe(ctx, axis * cos(angle), 34 * sin(angle), 12 + 2 * sin(angle), t * .24, -.25, .16, 10)
+    globe(ctx, axis * cos(state.moon), height * sin(state.moon), 12, -.16 * t, -.16, .2, 10)
   }
 
   function formation() {
-    const phase = t * .19 - .78
     for (let i = -2; i <= 2; i++) {
-      const a = phase - Math.abs(i) * .11
-      const x = (axis - 6 + i * 6) * cos(a)
-      const y = (73 + i * 5) * sin(a)
-      ship(ctx, x, y, Math.atan2(73 * cos(a), -axis * sin(a)), 4.7 + .6 * sin(a))
+      const a = state.fleet - Math.abs(i) * .083
+      const rx = axis + 6 * i
+      const ry = 62 + i * 5 + 3 * sin(t * .53 + i)
+      ship(ctx, rx * cos(a), ry * sin(a), Math.atan2(ry * cos(a), -rx * sin(a)), 4.6)
     }
   }
 
-  const moonInFront = sin(angle) > 0
-  const fleetInFront = sin(t * .19 - .78) > 0
-  orbit(PI, mid)
+  const moonInFront = sin(state.moon) > 0
+  const fleetInFront = sin(state.fleet) > 0
+  orbit(PI, '#1fa963')
   if (!moonInFront) moon()
   if (!fleetInFront) formation()
   globe(ctx, 0, 0, radius, t * .14, -.29 + .11 * sin(.21 * t), .3, 20)
-  orbit(0, blue)
+  orbit(0, green)
   if (moonInFront) moon()
   if (fleetInFront) formation()
 }
 
-export const gravityAssist: Scene = (ctx, w, t) => {
+// a hyperbolic pass around the planet, with a new approach after each exit
+function flyby(pass: number) {
+  const closest = 69 + 7 * sin(pass * 2.4)
+  const eccentricity = 1.36 + .16 * cos(pass * 1.7)
+  const p = closest * (1 + eccentricity)
+  const limit = acos(-260 / (p + 260 * eccentricity))
+  function at(angle: number): Point {
+    const r = p / (1 + eccentricity * cos(angle))
+    return [r * cos(angle), r * sin(angle)]
+  }
+  const route = Array.from({ length: 161 }, (_, i) => at(limit * (i / 80 - 1)))
+  const trail: Point[] = []
+  return { pass, angle: -limit, limit, eccentricity, p, at, route, trail }
+}
+
+type Flight = ReturnType<typeof flyby>
+
+export function createGravityAssist() {
+  const flight = flyby(0)
+  flight.angle += .12
+  return simulate(flight, (state, dt) => {
+    // conservation of angular momentum
+    const radius = state.p / (1 + state.eccentricity * cos(state.angle))
+    state.angle += dt * sqrt(430000 * state.p) / (radius * radius)
+    state.trail.push(state.at(state.angle))
+    if (state.trail.length > 24) state.trail.shift()
+    if (state.angle > state.limit) Object.assign(state, flyby(state.pass + 1))
+  }, drawFlyby)
+}
+
+function drawFlyby(ctx: Context, w: number, t: number, state: Flight) {
   stars(ctx, w, t)
-  const center = w * .66 + 17 * sin(t * .23)
-  const horizon = 104 + 6 * sin(t * .17)
+  const center = w * .61 + 9 * sin(t * .23)
+  const horizon = 100 + 4 * sin(t * .17)
   const vanishing = w * .48 + 78 * sin(t * .23)
   for (let i = -16; i <= 16; i++) {
     path(ctx, [[vanishing + i * w * .036, horizon], [vanishing + i * w * .17, 200]], dim, .85)
@@ -67,28 +105,23 @@ export const gravityAssist: Scene = (ctx, w, t) => {
     path(ctx, [[0, y], [w, y]], dim, .8)
   }
 
-  // a projected hyperbola with the planet near its focus
-  function position(u: number): Point {
-    const x = center + 75 - w * .81 * (Math.cosh(u * 1.6) - 1) / 1.58
-    const y = 96 - 86 * Math.tanh(1.85 * u) - 8 * u + 4 * cos(t * .23) * u * u
-    return [x, y]
+  const scale = w / 360
+  const project = ([x, y]: Point): Point => [center + x * scale, horizon - 60 * Math.atan(y / 120)]
+  const route = state.route.map(project)
+  const position = state.at(state.angle)
+  ctx.globalAlpha = Math.min(1, (260 + position[0]) / 36)
+  ctx.setLineDash([3, 5])
+  for (const i of [4, 9, 18, 34, 56, 80]) {
+    const [x, y] = route[i]
+    path(ctx, [[x, y], route[160 - i]], mid)
+    path(ctx, [[x - 4, horizon], [x + 4, horizon]], blue)
   }
-
-  const phase = ((t * .105 + .44) % 1) * 2 - 1
-  const course = Array.from({ length: 161 }, (_, i) => position(i / 80 - 1))
-  ctx.setLineDash([5, 4])
-  for (const u of [-.72, -.32, .18, .67]) {
-    const [x, y] = position(u)
-    const base = 149 - u * 43
-    path(ctx, [[x, y], [x, base]], mid, 1)
-    path(ctx, [[x - 4, base], [x + 4, base]], blue)
-  }
-  path(ctx, course.slice(81), blue, 1.35)
+  path(ctx, route, blue, 1.3)
   ctx.setLineDash([])
-  path(ctx, course.slice(0, 82), blue, 2)
-  globe(ctx, center, 95, 46, -.16 * t, -.31, .18 + .15 * sin(.24 * t))
-  const [x, y] = position(phase)
-  const [nx, ny] = position(phase + .001)
-  path(ctx, Array.from({ length: 14 }, (_, i) => position(phase - i * .006)), ice, 2.3)
-  ship(ctx, x, y, Math.atan2(ny - y, nx - x), 7)
+  if (state.trail.length > 1) path(ctx, state.trail.map(project), ice, 2)
+  const [x, y] = project(position)
+  const [px, py] = project(state.at(state.angle - .005))
+  ship(ctx, x, y, Math.atan2(y - py, x - px), 7)
+  ctx.globalAlpha = 1
+  globe(ctx, center, horizon, Math.min(46, 44 * scale), -.16 * t, .26, -.15, 16)
 }

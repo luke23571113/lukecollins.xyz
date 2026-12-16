@@ -1,11 +1,13 @@
 import PixelName from './PixelName'
+import ProgramWindow from './ProgramWindow'
+import Subtitle from './Subtitle'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { commands, parseCommand, type Command } from '../utils/commands'
+import { commands, files, parseCommand, type Command, type Program } from '../utils/commands'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
 import '../styles/terminal.css'
 
-type Entry = { input: string; command: Command | undefined }
+type Entry = { input: string; command: Command; hint: boolean }
 
 const profileLabels = { github: 'GitHub', linkedin: 'LinkedIn' }
 const desktop = window.matchMedia('(min-width: 561px) and (pointer: fine)')
@@ -18,21 +20,49 @@ function ExternalLink({ href, label }: { href: string; label: string }) {
   )
 }
 
-function Output({ command, run }: { command?: Command; run: (name: string) => void }) {
-  switch (command) {
-    case 'help':
+function Output({ entry, run }: { entry: Entry; run: (name: string) => void }) {
+  const { command, hint } = entry
+  switch (command.name) {
+    case 'run':
+      return null
+    case 'help': {
+      if (command.topic) {
+        const topic = commands.find(cmd => cmd.name === command.topic)
+        return <p>{topic?.details ?? "No help for that command. Type 'help' to list commands."}</p>
+      }
       return (
-        <ul className="command-list">
-          {commands.map(cmd => (
-            <li key={cmd.name}>
-              <button onClick={() => run(cmd.name)}>
-                {cmd.name}{'alias' in cmd && ', ' + cmd.alias}
-              </button>
-              <span>{cmd.description}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="command-list">
+            {commands.map(cmd => (
+              <li key={cmd.name}>
+                <button onClick={() => run(cmd.name)}>{cmd.name}</button>
+                <span>{cmd.description}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="file-hint">Try <button onClick={() => run('help ls')}>help ls</button> for details.</p>
+          {hint && <p className="secret-hint">Try to find the hidden file.</p>}
+        </>
       )
+    }
+    case 'ls':
+      return (
+        <>
+          <ul className={command.long ? 'file-list long' : 'file-list'}>
+            {files.filter(file => command.all || !file.name.startsWith('.')).map(file => (
+              <li key={file.name}>
+                {command.long && <span>{file.name === 'resume.pdf' ? '-rw-r--r--' : '-rwxr-xr-x'}  luke {file.size.padStart(4)} </span>}
+                {file.name === 'resume.pdf'
+                  ? <ExternalLink href={profile.resume} label={file.name} />
+                  : <button onClick={() => run(`sh ${file.name}`)}>{file.name}</button>}
+              </li>
+            ))}
+          </ul>
+          <p className="file-hint">Type 'sh ship.sh' or tap a file.</p>
+        </>
+      )
+    case 'sh':
+      return <p>Run 'sh &lt;file&gt;' or type 'ls' to list files.</p>
     case 'about':
       return <p className="bio">{profile.about}</p>
     case 'projects':
@@ -52,9 +82,9 @@ function Output({ command, run }: { command?: Command; run: (name: string) => vo
       return <ExternalLink href={profile.resume} label="Résumé (PDF)" />
     case 'github':
     case 'linkedin':
-      return <ExternalLink href={profile[command]} label={profileLabels[command]} />
-    default:
-      return <p>Command not found. Type 'help' to see available commands.</p>
+      return <ExternalLink href={profile[command.name]} label={profileLabels[command.name]} />
+    case 'error':
+      return <p>{command.message}</p>
   }
 }
 
@@ -62,7 +92,7 @@ function Prompt({ previous }: { previous?: Entry }) {
   return (
     <span className="prompt" aria-hidden="true">
       luke <strong>::</strong> <span className="directory">~</span>{' '}
-      {previous && !previous.command && <span className="exit-code">127 </span>}
+      {previous?.command.name === 'error' && <span className="exit-code">127 </span>}
       <span className="chevron">»</span>
     </span>
   )
@@ -73,13 +103,14 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
   const [entries, setEntries] = useState<Entry[]>([])
   const [history, setHistory] = useState<string[]>([])
   const [position, setPosition] = useState(0)
+  const [program, setProgram] = useState<Program>()
   const draft = useRef('')
   const field = useRef<HTMLInputElement>(null)
   const scrollArea = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const command = field.current
-    if (booting || !command) return
+    if (booting || program || !command) return
 
     function focusPrompt() {
       command?.focus({ preventScroll: true })
@@ -115,7 +146,7 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
       document.removeEventListener('click', handleClick)
       document.removeEventListener('keydown', handleTyping)
     }
-  }, [booting])
+  }, [booting, program])
 
   useEffect(() => {
     const area = scrollArea.current
@@ -128,13 +159,18 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
     if (!text) return
 
     const command = parseCommand(text)
-    if (command === 'resume') {
+    if (command.name === 'run') {
+      field.current?.blur()
+      setProgram(command.file)
+    }
+    if (command.name === 'resume') {
       window.open(profile.resume, '_blank', 'noopener,noreferrer')
     }
-    setEntries(command === 'clear' ? [] : [...entries, { input: text, command }])
+    const hint = command.name === 'help' && !command.topic && !history.some(item => item.toLowerCase() === 'help')
+    setEntries(command.name === 'clear' ? [] : [...entries, { input: text, command, hint }])
     setHistory([...history, text])
     setPosition(history.length + 1)
-    if (desktop.matches) field.current?.focus()
+    if (desktop.matches && command.name !== 'run') field.current?.focus()
   }
 
   function recall(event: ReactKeyboardEvent<HTMLInputElement>) {
@@ -156,7 +192,7 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
           <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />
         )}
       </h1>
-      <p className="subtitle">{profile.subtitle}</p>
+      <Subtitle />
       {entries.length === 0 && <p className="welcome">Welcome aboard.</p>}
       <p>Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
       <div className="shortcuts">
@@ -170,7 +206,7 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
         {entries.map((entry, index) => (
           <div className="entry" key={index}>
             <p><Prompt previous={entries[index - 1]} /> {entry.input}</p>
-            <Output command={entry.command} run={run} />
+            <Output entry={entry} run={run} />
           </div>
         ))}
       </div>
@@ -192,6 +228,7 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
           {!input && <span className="cursor" />}
         </div>
       </form>
+      {program && <ProgramWindow program={program} paused={paused} close={() => setProgram(undefined)} />}
     </div>
   )
 }

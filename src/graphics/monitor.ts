@@ -1,4 +1,4 @@
-import { blue, dim, ice, mid, path, red, ring, tau, type Context, type Point, type Scene } from './drawing'
+import { blue, dim, ice, mid, path, red, ring, simulate, tau, type Context, type Point } from './drawing'
 
 const { sin, cos } = Math
 
@@ -13,22 +13,34 @@ function grid(ctx: Context, x: number, y: number, w: number, h: number, cols: nu
   }
 }
 
-function scope(ctx: Context, t: number, channel: number) {
+type Signal = { phase: number; frequency: number; samples: number[] }
+
+function sample(signal: Signal, dt: number, channel: number) {
+  signal.frequency += (6.6 + channel * 2.6 - signal.frequency) * dt * 5
+  signal.phase += signal.frequency * dt
+  const a = signal.phase
+  signal.samples.push(62 + (22 + 14 * cos(.32 * a)) * sin(a) + 4 * sin(a * 4))
+  if (signal.samples.length > 308) signal.samples.shift()
+}
+
+export function createMonitor() {
+  const signal: Signal = { phase: 0, frequency: 6.6, samples: [] }
+  for (let i = 0; i < 308; i++) sample(signal, 1 / 60, 0)
+  return simulate(signal, sample, drawMonitor)
+}
+
+function scope(ctx: Context, t: number, channel: number, samples: number[]) {
   grid(ctx, 12, 12, 288, 100, 16, 6)
   path(ctx, [[12, 62], [300, 62]], mid)
   for (let i = 12; i <= 300; i += 6) path(ctx, [[i, 59], [i, 65]], blue)
-  function wave(x: number) {
-    const a = (x - t * 26) * (.11 + channel * .044)
-    return 62 + (22 + 14 * cos(.32 * a)) * sin(a) + 4 * sin(a * 4)
-  }
-  const sample = (offset: number, gain: number) => Array.from({ length: 289 }, (_, i): Point =>
-    [12 + i, 62 + (wave(i + offset) - 62) * gain])
-  path(ctx, sample(19, .58), mid, 1.4)
-  path(ctx, sample(0, 1), blue, 1.9)
-  const scan = (78 * t + 192) % 288
+  const trace = (offset: number, gain: number) => Array.from({ length: 289 }, (_, i): Point =>
+    [12 + i, 62 + (samples[i + offset] - 62) * gain])
+  path(ctx, trace(0, .58), mid, 1.4)
+  path(ctx, trace(19, 1), blue, 1.9)
+  const scan = Math.round(144 + 142 * sin(.68 * t))
   path(ctx, [[12 + scan, 12], [12 + scan, 112]], red)
   ctx.fillStyle = red
-  ctx.fillRect(9 + scan, wave(scan) - 3, 6, 6)
+  ctx.fillRect(9 + scan, samples[scan + 19] - 3, 6, 6)
 
   grid(ctx, 12, 125, 288, 63, 16, 3)
   for (let i = 0; i < 72; i++) {
@@ -62,9 +74,9 @@ function phasePlot(ctx: Context, t: number, channel: number) {
   ctx.restore()
 }
 
-export const monitor: Scene = (ctx, w, t, channel) => {
+function drawMonitor(ctx: Context, w: number, t: number, signal: Signal, channel: number) {
   ctx.scale(w / 560, 1)
-  scope(ctx, t, channel)
+  scope(ctx, t, channel, signal.samples)
   phasePlot(ctx, t, channel)
   for (let row = 0; row < 3; row++) {
     const y = 12 + row * 39

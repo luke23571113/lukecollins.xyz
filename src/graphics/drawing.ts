@@ -5,6 +5,7 @@ export type Scene = (ctx: Context, width: number, time: number, channel: number)
 export const blue = '#00baff'
 export const mid = '#0079de'
 export const dim = '#094981'
+export const green = '#53ee98'
 export const ice = '#a2ecff'
 export const red = '#ff3838'
 export const tau = Math.PI * 2
@@ -79,4 +80,18 @@ export function globe(ctx: Context, x: number, y: number, r: number, spin: numbe
   ctx.lineWidth = r < 20 ? .95 : 1.1
   ctx.stroke()
   ctx.restore()
+}
+
+// advance in small steps independently of frame rate and viewport size
+export function simulate<State>(state: State, step: (state: State, dt: number, channel: number) => void,
+  draw: (ctx: Context, width: number, time: number, state: State, channel: number) => void): Scene {
+  let clock = 0
+  const dt = 1 / 60
+  return (ctx, width, time, channel) => {
+    while (clock + dt <= time) {
+      step(state, dt, channel)
+      clock += dt
+    }
+    draw(ctx, width, time, state, channel)
+  }
 }

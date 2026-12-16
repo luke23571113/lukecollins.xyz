@@ -150,3 +150,29 @@ input:has(+ .cursor) { caret-color: transparent; }
   .name-text { position: static; clip-path: none; }
   .pixel-name, .name-glow { display: none; }
 }
+
+.subject {
+  display: inline-flex;
+  align-items: center;
+  gap: .48em;
+  vertical-align: bottom;
+}
+.subject svg { width: 1.1em; height: 1em; flex: none; }
+.mini-cursor { animation: blink 1.8s steps(1) infinite; }
+.pencil { animation: ink 6s ease-in-out infinite; }
+@keyframes ink {
+  33% { fill: #ff839c; }
+  66% { fill: #81d7ff; }
+}
+.paused :is(.mini-cursor, .pencil) { animation-play-state: paused; }
+
+.file-list { display: flex; list-style: none; padding: 0; flex-wrap: wrap; gap: .4em 1.5em; }
+.file-list.long { display: block; font-size: .88em; line-height: 1.8; }
+.file-list.long span { color: #bcbdb9; white-space: pre; }
+.secret-hint { color: #80dfff; font-size: .85em; }
+@container (max-width: 395px) {
+  .file-list.long { font-size: clamp(12px, 3.8cqw, 14px); }
+}
+.file-list button { color: #8ed881; }
+.file-list button:hover { color: var(--paper); }
+.file-hint { font-size: .83em; color: #bcbdb9; margin-top: .6em; }
