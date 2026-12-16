@@ -13,7 +13,8 @@
   animation: power-on .4s ease-out both;
 }
 
-[data-booting] .screen > * {
+[data-booting] .screen > :where(:not(.identity)),
+[data-booting] .identity > * {
   animation: reveal .24s steps(14) 4.18s both;
 }
 [data-booting] .screen h1 {
@@ -57,5 +58,6 @@
   .startup { animation-duration: 1ms; }
   [data-booting] .launcher,
   [data-booting] .frame,
-  [data-booting] .screen > * { animation-duration: 1ms !important; }
+  [data-booting] .screen > *,
+  [data-booting] .identity > * { animation-duration: 1ms !important; }
 }

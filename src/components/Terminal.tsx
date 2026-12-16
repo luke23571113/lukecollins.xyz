@@ -108,13 +108,15 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
 
   return (
     <div className="screen" ref={screen} tabIndex={0} role="region" aria-label="Terminal transcript">
-      <h1>
-        {revision === '3' ? <PixelName paused={paused} /> : (
-          <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />
-        )}
-      </h1>
-      <Subtitle />
-      <div className="divider" aria-hidden="true" />
+      <header className="identity">
+        <h1>
+          {revision === '3' ? <PixelName paused={paused} /> : (
+            <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />
+          )}
+        </h1>
+        <Subtitle />
+        <div className="divider" aria-hidden="true" />
+      </header>
       {entries.length === 0 && <p className="welcome">Welcome aboard.</p>}
       <p>Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
       <div className="shortcuts">

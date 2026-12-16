@@ -18,7 +18,16 @@
 
 .screen:focus-visible { outline: 1px solid var(--amber); outline-offset: -2px; }
 
-h1 img { display: block; width: 88%; }
+.identity {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: clamp(16px, 2.7cqw, 26px) clamp(16px, 3.4cqw, 34px);
+  margin-bottom: 1em;
+  text-align: center;
+}
+.identity h1, .identity canvas { margin-inline: auto; }
+h1 img { display: block; width: 88%; margin-inline: auto; }
 .subtitle {
   margin-top: .75em;
   color: #d0cdc5;
@@ -26,10 +35,24 @@ h1 img { display: block; width: 88%; }
   text-wrap: balance;
 }
 .divider {
-  position: relative;
-  height: 2px;
-  margin-block: .75em;
+  pointer-events: none;
   filter: drop-shadow(0 0 2px #13adff) drop-shadow(0 0 6px #496affb3);
+}
+.identity .divider {
+  position: absolute;
+  inset: 0;
+}
+.identity .divider::before, .identity .divider::after {
+  padding: 4px;
+  border-radius: 14px;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+.identity .divider::after {
+  inset: 1px;
+  padding: 2px;
+  border-radius: 13px;
+  background-color: #d7faff99;
 }
 .divider::before, .divider::after {
   content: '';
@@ -47,6 +70,11 @@ h1 img { display: block; width: 88%; }
   background: linear-gradient(90deg, transparent 12%, white 18%, transparent 21%,
     transparent 59%, white 62%, transparent 68%, transparent 81%, white 83%, transparent 87%);
   animation: glint 2.4s ease-in-out infinite alternate;
+}
+.dashed {
+  position: relative;
+  height: 2px;
+  margin: .75em -2cqw;
 }
 .dashed::before, .dashed::after {
   mask-image: repeating-linear-gradient(90deg, black 0 8px, transparent 8px 13px);
@@ -121,7 +149,8 @@ input { width: 100%; outline: none; display: block; }
   .screen { font-size: clamp(16px, 2.7cqw, 21px); padding: clamp(20px, 4cqw, 35px) 5cqw; }
   .shortcuts { column-gap: 1.25em; margin-top: .15em; }
   .shortcuts :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
-  .divider { margin-block: .6em; }
+  .identity { margin-bottom: .65em; }
+  .dashed { margin-block: .6em; }
   form { margin-top: .8em; }
   .screen:has(.bio) { padding-block: 3cqw; }
   .command-list li { grid-template-columns: 8ch auto; line-height: 1.65; }
@@ -137,6 +166,13 @@ input { width: 100%; outline: none; display: block; }
 
 @media (max-width: 350px) {
   .shortcuts, .command-list { font-size: 15px; }
+}
+
+@media (max-height: 620px) {
+  .screen { padding-block: 14px; }
+  .welcome { margin-bottom: .25em; }
+  .dashed { margin-block: .25em; }
+  form { margin-top: .3em; }
 }
 
 .name-text {
@@ -160,7 +196,7 @@ input { width: 100%; outline: none; display: block; }
 
 .name-glow {
   position: absolute;
-  inset: 0 auto auto 0;
+  inset: 0 0 auto;
   filter: blur(5px) saturate(1.6);
 }
 

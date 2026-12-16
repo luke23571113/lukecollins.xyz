@@ -20,7 +20,8 @@
 }
 [data-revision="3"] h1 {
   position: relative;
-  width: min(100%, clamp(312px, 65cqw, 520px));
+  width: clamp(312px, 65cqw, 520px);
+  max-width: 100%;
   line-height: 1;
 }
 @media (max-width: 820px), (orientation: portrait), (max-height: 520px) {
