@@ -43,13 +43,6 @@ body:has(.program[open]) { overflow: hidden; }
 .viewport:empty { cursor: default; }
 .viewport:focus-visible { outline: 1px solid var(--amber); outline-offset: -2px; }
 .viewport canvas { display: block; width: 100%; height: 100%; }
-.designation, .instruction {
-  position: absolute;
-  font-size: .8em;
-  text-shadow: 0 0 4px #000, 0 0 5px #000;
-}
-.designation { top: 1em; left: 1em; letter-spacing: .1em; }
-.instruction { bottom: .8em; right: 1em; color: #a2ecff; }
 .controls {
   flex: none;
   display: grid;

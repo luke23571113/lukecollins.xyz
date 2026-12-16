@@ -147,11 +147,9 @@ export default function ProgramWindow({ program, paused, close }: Props) {
             if (event.currentTarget.hasPointerCapture(event.pointerId)) point(event)
           }}>
           <Display draw={draw} paused={stopped} fps={ship ? 60 : 30} />
-          <div className="designation">{ship ? 'KESTREL / 07' : 'TRANSIT / 01'}</div>
           {ship && power > 90 && (
             <div className="flight-mode">{power === 100 ? 'HYPERDRIVE' : 'OVERDRIVE'}</div>
           )}
-          <div className="instruction">{hint}</div>
         </div>
         <div className="controls">
           <Dial label={ship ? 'thrust' : 'speed'} value={power} max={100} unit="%" change={setPower} />
