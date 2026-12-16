@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Boot from './components/Boot'
 import GraphicsPanel from './components/GraphicsPanel'
 import ProgramWindow from './components/ProgramWindow'
 import Terminal from './components/Terminal'
+import WindowBar from './components/WindowBar'
+import useDesktop from './hooks/useDesktop'
 import { desktopWindows } from './data/windows'
 import type { Program } from './utils/commands'
 import './styles/workstation.css'
@@ -12,22 +14,29 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const version = new URLSearchParams(location.search).get('v')
 const revision = version === '1' || version === '2' ? version : '3'
 
-function PlaybackButton({ paused, toggle }: { paused: boolean; toggle: () => void }) {
-  const label = paused ? 'Play animations' : 'Pause animations'
-  return (
-    <button className="playback" aria-label={label} title={label} onClick={toggle}>
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-        <path d={paused ? 'M4 2L16 9L4 16Z' : 'M4 3H7V15H4ZM11 3H14V15H11Z'} />
-      </svg>
-    </button>
-  )
-}
-
 export default function App() {
   const [paused, setPaused] = useState(reducedMotion.matches)
   const [stage, setStage] = useState<number | null>(0)
   const [program, setProgram] = useState<Program>()
   const booting = stage !== null
+  const { desktop, visible, areas, preset, maximized, focusTerminal, change } = useDesktop(paused)
+  const programTrigger = useRef<HTMLElement | null>(null)
+
+  function openProgram(file: Program) {
+    const trigger = document.activeElement
+    if (trigger instanceof HTMLElement) {
+      const touchInput = trigger.id === 'command' && !window.matchMedia('(pointer: fine)').matches
+      programTrigger.current = touchInput ? trigger.closest('.screen') : trigger
+      if (touchInput) trigger.blur()
+    }
+    setProgram(file)
+  }
+
+  useEffect(() => {
+    if (program || !programTrigger.current) return
+    programTrigger.current.focus({ preventScroll: true })
+    programTrigger.current = null
+  }, [program])
 
   useEffect(() => {
     const phone = window.matchMedia('(max-width: 560px)').matches
@@ -47,27 +56,29 @@ export default function App() {
 
   return (
     <>
-      <main className={paused ? 'workstation paused' : 'workstation'} data-revision={revision}
+      <main ref={desktop} tabIndex={-1} aria-label="Workstation"
+        className={paused ? 'workstation paused' : 'workstation'}
+        style={{ gridTemplateAreas: areas }}
+        data-revision={revision} data-preset={preset} data-count={visible.length}
+        data-terminal={visible.includes('terminal')} data-maximized={!!maximized || focusTerminal}
         inert={booting} data-booting={booting || undefined}>
         {booting && <Boot reducedMotion={paused} />}
         {desktopWindows.map(({ id, title, label }, index) => {
+          const hidden = !visible.includes(id)
           const waiting = booting && stage <= index
-          if (id === 'terminal') {
-            return (
-              <section key={id} className="terminal frame" data-waiting={waiting} aria-label={label}>
-                <header className="title-bar">
-                  <span>{title}</span>
-                  <PlaybackButton paused={paused} toggle={() => setPaused(!paused)} />
-                </header>
-                <Terminal revision={revision} paused={paused} enabled={!booting && !program} openProgram={setProgram} />
-              </section>
-            )
-          }
+          const stopped = paused || hidden
           return (
-            <figure key={id} className={`frame ${id}`} data-waiting={waiting} aria-label={label}>
-              <figcaption>{title}</figcaption>
-              <GraphicsPanel id={id} paused={paused} />
-            </figure>
+            <section key={id} className={`${id} frame`} aria-label={label}
+              data-window={id} data-waiting={waiting} hidden={hidden} style={{ gridArea: id }}>
+              <WindowBar title={title} name={id === 'terminal' ? 'terminal' : title}
+                maximized={maximized === id}
+                onToggle={() => change('toggle', id)} onClose={() => change('close', id)}
+                paused={paused} onPlayback={id === visible[0] ? () => setPaused(!paused) : undefined} />
+              {id === 'terminal'
+                ? <Terminal revision={revision} paused={stopped} enabled={!booting && !program && !hidden}
+                    openProgram={openProgram} />
+                : <GraphicsPanel id={id} paused={stopped} />}
+            </section>
           )
         })}
       </main>

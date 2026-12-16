@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { profile } from '../data/profile'
 import { parseCommand, type Program } from '../utils/commands'
 import CommandOutput, { type Entry } from './CommandOutput'
 import PixelName from './PixelName'
 import Subtitle from './Subtitle'
+import useTerminalViewport from '../hooks/useTerminalViewport'
 import '../styles/terminal.css'
 
 type Props = {
@@ -31,21 +32,8 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
   const [history, setHistory] = useState<string[]>([])
   const [position, setPosition] = useState(0)
   const draft = useRef('')
-  const field = useRef<HTMLInputElement>(null)
-  const cursor = useRef<HTMLSpanElement>(null)
-  const scrollArea = useRef<HTMLDivElement>(null)
-
-  function syncCursor() {
-    const command = field.current
-    const block = cursor.current
-    if (!command || !block) return
-    const index = command.selectionStart ?? command.value.length
-    block.hidden = index !== command.selectionEnd
-    block.style.left = `calc(${index}ch - ${command.scrollLeft}px)`
-    block.textContent = command.value.charAt(index)
-  }
-
-  useLayoutEffect(syncCursor, [input])
+  const started = useRef(false)
+  const { screen, field, cursor, syncCursor, followPrompt } = useTerminalViewport(input, position)
 
   useEffect(() => {
     const command = field.current
@@ -58,22 +46,28 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
       if (!(target instanceof Element) || event.defaultPrevented) return
       if (target.closest('input, textarea, select, [contenteditable], a, label, button, header, figcaption, dialog')) return
       if (window.getSelection()?.toString()) return
-      if (desktop.matches || target.closest('.screen')) focusPrompt()
+      if (desktop.matches) focusPrompt()
+      else if (screen.current?.contains(target)) {
+        focusPrompt()
+        followPrompt()
+      }
     }
 
     function handleTyping(event: KeyboardEvent) {
       if (!desktop.matches || event.defaultPrevented || event.isComposing) return
       if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return
+      if (window.getSelection()?.toString()) return
       const target = event.target
       if (target instanceof Element) {
-        if (target.closest('input, textarea, select, [contenteditable]')) return
+        if (target.closest('input, textarea, select, [contenteditable], dialog')) return
         if (event.key === ' ' && target.closest('button, a')) return
       }
       // let the browser insert the first character
       focusPrompt()
     }
 
-    if (desktop.matches) focusPrompt()
+    if (!started.current && desktop.matches && document.activeElement === document.body) focusPrompt()
+    started.current = true
     document.addEventListener('click', handleClick)
     document.addEventListener('keydown', handleTyping)
     return () => {
@@ -82,21 +76,13 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
     }
   }, [enabled])
 
-  useLayoutEffect(() => {
-    const area = scrollArea.current
-    if (area) area.scrollTop = area.scrollHeight
-  }, [entries, input])
-
   function run(value: string) {
     const text = value.trim()
     setInput('')
     if (!text) return
 
     const command = parseCommand(text)
-    if (command.name === 'run') {
-      field.current?.blur()
-      openProgram(command.file)
-    }
+    if (command.name === 'run') openProgram(command.file)
     if (command.name === 'resume') {
       window.open(profile.resume, '_blank', 'noopener,noreferrer')
     }
@@ -108,6 +94,7 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
   }
 
   function recall(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
 
@@ -120,7 +107,7 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
   }
 
   return (
-    <div className="screen" ref={scrollArea}>
+    <div className="screen" ref={screen} tabIndex={0} role="region" aria-label="Terminal transcript">
       <h1>
         {revision === '3' ? <PixelName paused={paused} /> : (
           <img src={revision === '1' ? '/images/name.svg' : '/images/pixel-name.svg'} alt="Luke Collins" />

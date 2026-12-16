@@ -31,14 +31,20 @@ export function ring(ctx: Context, x: number, y: number, radius: number, color =
   ctx.stroke()
 }
 
-export function stars(ctx: Context, width: number, time: number) {
-  for (let i = 1; i < width / 6; i++) {
+// keep a minimum field of view as a tile becomes tall
+export function spaceView(ctx: Context, width: number, time: number, minWidth: number) {
+  const scale = Math.min(1, width / minWidth)
+  const w = width / scale
+  const h = 200 / scale
+  ctx.scale(scale, scale)
+  for (let i = 1; i < w * h / 1200; i++) {
     const depth = (i % 4 + 1) / 4
-    const x = (i * 123.47 + 6 * Math.sin(time * .28) * depth) % width
-    const y = (i ** 2 * 35.21) % 200
+    const x = (i * 123.47 + 6 * Math.sin(time * .28) * depth) % w
+    const y = (i ** 2 * 35.21) % h
     ctx.fillStyle = i % 9 === 0 ? blue : dim
     ctx.fillRect(x, y, 1 + depth, 1 + depth)
   }
+  return { w, h }
 }
 
 // orthographic projection, skipping the far hemisphere

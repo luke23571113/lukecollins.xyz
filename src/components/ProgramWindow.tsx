@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { Program } from '../utils/commands'
 import type { Scene } from '../graphics/drawing'
 import { drawShip } from '../graphics/ship'
 import { drawJump } from '../graphics/jump'
 import Display from './Display'
+import WindowBar from './WindowBar'
 import '../styles/program.css'
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
@@ -53,6 +54,7 @@ export default function ProgramWindow({ program, paused, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const ship = program === 'ship.sh'
   const secret = program === '.secret.sh'
+  const [maximized, setMaximized] = useState(false)
   const [stopped, setStopped] = useState(paused)
   const [active, setActive] = useState(ship)
   const [power, setPower] = useState(42)
@@ -61,7 +63,7 @@ export default function ProgramWindow({ program, paused, close }: Props) {
   const drag = useRef({ x: 0, y: 0 })
   const motion = useRef({ last: 0, yaw: 0, travel: 0, boost: 0 })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const modal = dialog.current!
     modal.showModal()
     return () => modal.close()
@@ -117,56 +119,50 @@ export default function ProgramWindow({ program, paused, close }: Props) {
 
   const hint = ship ? 'drag to rotate' : 'drag to steer'
   return (
-    <dialog className="program" ref={dialog} aria-labelledby="program-name"
+    <dialog className="program" ref={dialog} aria-label={program} data-maximized={maximized}
       onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <div>
-        <header>
-          <span id="program-name">~/{program}</span>
-          {!secret && <button onClick={() => setStopped(!stopped)} aria-label={stopped ? 'Play animation' : 'Pause animation'}>
-            {stopped ? '▶' : 'Ⅱ'}
-          </button>}
-          <button className="close" aria-label="Close window" onClick={close}>×</button>
-        </header>
-        {secret ? <div className="viewport" /> : <>
-          <div className="viewport" tabIndex={0} role="group" aria-label={hint + ' or use arrow keys'}
-            onKeyDown={event => {
-              if (!event.key.startsWith('Arrow')) return
-              event.preventDefault()
-              const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft')
-              const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp')
-              steer(aim.x + dx * .15, aim.y + dy * .1)
-            }}
-            onPointerDown={event => {
-              const area = event.currentTarget
-              area.setPointerCapture(event.pointerId)
-              drag.current = {
-                x: event.clientX - aim.x * area.clientWidth / 6,
-                y: event.clientY - aim.y * area.clientHeight / 3,
-              }
-              point(event)
-            }}
-            onPointerMove={event => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId)) point(event)
-            }}>
-            <Display draw={draw} paused={stopped} fps={ship ? 60 : 30} />
-            <div className="designation">{ship ? 'KESTREL / 07' : 'TRANSIT / 01'}</div>
-            {ship && power > 90 && (
-              <div className="flight-mode">{power === 100 ? 'HYPERDRIVE' : 'OVERDRIVE'}</div>
-            )}
-            <div className="instruction">{hint}</div>
-          </div>
-          <div className="controls">
-            <Dial label={ship ? 'thrust' : 'speed'} value={power} max={100} unit="%" change={setPower} />
-            <Dial label={ship ? 'wings' : 'twist'} value={trim} max={ship ? 48 : 100} unit={ship ? '°' : '%'} change={setTrim} />
-            <button aria-pressed={active && !stopped} onClick={() => {
-              setActive(stopped || !active)
-              setStopped(false)
-            }}>{ship ? (power === 100 ? 'chase' : 'spin') : 'jump'}</button>
-            <button onClick={reset}>reset</button>
-          </div>
-        </>}
-      </div>
+      <WindowBar title={`~/${program}`} name={program} maximized={maximized}
+        onToggle={() => setMaximized(!maximized)} onClose={close}
+        paused={stopped} onPlayback={secret ? undefined : () => setStopped(!stopped)} />
+      {secret ? <div className="viewport" /> : <>
+        <div className="viewport" tabIndex={0} role="group" aria-label={hint + ' or use arrow keys'}
+          onKeyDown={event => {
+            if (!event.key.startsWith('Arrow')) return
+            event.preventDefault()
+            const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft')
+            const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp')
+            steer(aim.x + dx * .15, aim.y + dy * .1)
+          }}
+          onPointerDown={event => {
+            const area = event.currentTarget
+            area.setPointerCapture(event.pointerId)
+            drag.current = {
+              x: event.clientX - aim.x * area.clientWidth / 6,
+              y: event.clientY - aim.y * area.clientHeight / 3,
+            }
+            point(event)
+          }}
+          onPointerMove={event => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) point(event)
+          }}>
+          <Display draw={draw} paused={stopped} fps={ship ? 60 : 30} />
+          <div className="designation">{ship ? 'KESTREL / 07' : 'TRANSIT / 01'}</div>
+          {ship && power > 90 && (
+            <div className="flight-mode">{power === 100 ? 'HYPERDRIVE' : 'OVERDRIVE'}</div>
+          )}
+          <div className="instruction">{hint}</div>
+        </div>
+        <div className="controls">
+          <Dial label={ship ? 'thrust' : 'speed'} value={power} max={100} unit="%" change={setPower} />
+          <Dial label={ship ? 'wings' : 'twist'} value={trim} max={ship ? 48 : 100} unit={ship ? '°' : '%'} change={setTrim} />
+          <button aria-pressed={active && !stopped} onClick={() => {
+            setActive(stopped || !active)
+            setStopped(false)
+          }}>{ship ? (power === 100 ? 'chase' : 'spin') : 'jump'}</button>
+          <button onClick={reset}>reset</button>
+        </div>
+      </>}
     </dialog>
   )
 }

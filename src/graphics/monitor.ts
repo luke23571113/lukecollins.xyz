@@ -54,8 +54,6 @@ function scope(ctx: Context, t: number, channel: number, samples: number[]) {
 }
 
 function phasePlot(ctx: Context, t: number, channel: number) {
-  ctx.save()
-  ctx.translate(371, 68)
   for (const r of [17, 34, 51]) ring(ctx, 0, 0, r, dim)
   for (let i = 0; i < 60; i++) {
     const inner = i % 15 === 0 ? 0 : i % 5 === 0 ? 48 : 53
@@ -71,13 +69,30 @@ function phasePlot(ctx: Context, t: number, channel: number) {
   const [x, y] = points[Math.floor(t * 83) % 240]
   ctx.fillStyle = red
   ctx.fillRect(x - 3, y - 3, 6, 6)
-  ctx.restore()
 }
 
 function drawMonitor(ctx: Context, w: number, t: number, signal: Signal, channel: number) {
-  ctx.scale(w / 560, 1)
+  // stack the instruments below the scope in a tall tile
+  const stacked = w < 292
+  const panelWidth = stacked ? w : Math.min(w * .46, 270)
+  const panelHeight = stacked ? 100 : 200
+  ctx.save()
+  ctx.scale((stacked ? w : w - panelWidth) / 312, panelHeight / 200)
   scope(ctx, t, channel, signal.samples)
+  ctx.restore()
+
+  ctx.translate(w - panelWidth, 200 - panelHeight)
+  const sx = panelWidth / 256
+  const sy = panelHeight / 200
+  const radiusScale = Math.min(sx, sy)
+  ctx.save()
+  ctx.translate(67 * sx, 68 * sy)
+  ctx.scale(radiusScale, radiusScale)
   phasePlot(ctx, t, channel)
+  ctx.restore()
+
+  ctx.scale(sx, sy)
+  ctx.translate(-304, 0)
   for (let row = 0; row < 3; row++) {
     const y = 12 + row * 39
     grid(ctx, 442, y, 106, 32, 6, 2)

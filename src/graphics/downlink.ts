@@ -1,4 +1,4 @@
-import { blue, globe, green, ice, mid, path, red, ring, simulate, stars, tau, type Context, type Point } from './drawing'
+import { blue, globe, green, ice, mid, path, red, ring, simulate, spaceView, tau, type Context, type Point } from './drawing'
 
 const { cos, sin } = Math
 
@@ -22,18 +22,18 @@ export function createDownlink() {
   }, drawDownlink)
 }
 
-function drawDownlink(ctx: Context, w: number, t: number, link: Link) {
-  stars(ctx, w, t)
+function drawDownlink(ctx: Context, width: number, t: number, link: Link) {
+  const { w, h } = spaceView(ctx, width, t, 238)
   const x = w * .365 + 5 * sin(.52 * t)
-  const y = 96 + 4 * cos(.61 * t)
+  const y = 32 + h * .32 + 4 * cos(.61 * t)
   const targetX = w - 59 + 10 * sin(link.phase)
-  const targetY = 222 - Math.sqrt(92 ** 2 - (targetX - w) ** 2)
+  const targetY = h + 22 - Math.sqrt(92 ** 2 - (targetX - w) ** 2)
   const scale = Math.min(1, w / 310)
   const distance = Math.hypot(targetX - x, targetY - y) / scale
   const pitch = .69 + .14 * sin(.58 * t)
   const roll = .72 + .16 * sin(.46 * t)
 
-  globe(ctx, w, 222, 92, .09 * t, -.26, .2, 24)
+  globe(ctx, w, h + 22, 92, .09 * t, -.26, .2, 24)
   ctx.translate(x, y)
   ctx.scale(scale, scale)
   ctx.rotate(Math.atan2(targetY - y, targetX - x))

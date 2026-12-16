@@ -1,4 +1,4 @@
-import { blue, dim, globe, green, ice, mid, path, red, ring, simulate, stars, type Context, type Point } from './drawing'
+import { blue, dim, globe, green, ice, mid, path, red, ring, simulate, spaceView, type Context, type Point } from './drawing'
 
 const { sin, cos, PI, sqrt, acos } = Math
 
@@ -22,12 +22,12 @@ export function createLunarOrbit() {
   }, drawOrbit)
 }
 
-function drawOrbit(ctx: Context, w: number, t: number, state: Orbit) {
-  stars(ctx, w, t)
+function drawOrbit(ctx: Context, width: number, t: number, state: Orbit) {
+  const { w, h } = spaceView(ctx, width, t, 260)
   const radius = Math.min(71, w * .22)
   const axis = Math.min(w * .39, 177)
   const height = 32 + 5 * sin(t * .21)
-  ctx.translate(w / 2, 100)
+  ctx.translate(w / 2, h / 2)
   ctx.rotate(state.tilt)
 
   function orbit(start: number, color: string) {
@@ -114,21 +114,22 @@ function turnDiagram(ctx: Context, x: number, y: number, turn: number) {
   ctx.restore()
 }
 
-function drawFlyby(ctx: Context, w: number, t: number, state: Flight) {
-  stars(ctx, w, t)
+function drawFlyby(ctx: Context, width: number, t: number, state: Flight) {
+  const { w, h } = spaceView(ctx, width, t, 345)
   const center = w * .61 + 9 * sin(t * .23)
-  const horizon = 100 + 4 * sin(t * .17)
+  const horizon = h / 2 + 4 * sin(t * .17)
   const vanishing = w * .48 + 78 * sin(t * .23)
   for (let i = -16; i <= 16; i++) {
-    path(ctx, [[vanishing + i * w * .036, horizon], [vanishing + i * w * .17, 200]], dim, .85)
+    path(ctx, [[vanishing + i * w * .036, horizon], [vanishing + i * w * .17, h]], dim, .85)
   }
   for (let i = 0; i <= 10; i++) {
-    const y = horizon + i * i * 1.15
+    const y = horizon + i * i * 1.15 * (h / 200)
     path(ctx, [[0, y], [w, y]], dim, .8)
   }
 
   const scale = w / 360
-  const project = ([x, y]: Point): Point => [center + x * scale, horizon - 65 * Math.atan(y / 110)]
+  const arc = Math.min(122, h * .325)
+  const project = ([x, y]: Point): Point => [center + x * scale, horizon - arc * Math.atan(y / 110)]
   const route = state.route.map(project)
   const position = state.at(state.angle)
   const craft = project(position)
@@ -137,7 +138,7 @@ function drawFlyby(ctx: Context, w: number, t: number, state: Flight) {
   const periapsis = route[80][0]
   ctx.save()
   ctx.globalAlpha = Math.min(1, (260 + position[0]) / 36)
-  const fontSize = Math.max(14, Math.min(20, 2000 / ctx.canvas.clientHeight))
+  const fontSize = Math.max(14, Math.min(20, 10 * h / ctx.canvas.clientHeight))
   ctx.font = `${fontSize}px "MesloLGS NF", monospace`
   turnDiagram(ctx, w * .1, horizon - 35, state.turn)
   for (const i of [7, 16, 32, 54]) {

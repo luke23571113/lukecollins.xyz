@@ -2,7 +2,8 @@ body:has(.program[open]) { overflow: hidden; }
 
 .program {
   --blue: #00baff;
-  width: min(810px, 94vw, 135dvh);
+  container-type: inline-size;
+  width: min(810px, 94vw, max(420px, 135dvh));
   max-width: none;
   max-height: 94dvh;
   padding: 0;
@@ -12,26 +13,27 @@ body:has(.program[open]) { overflow: hidden; }
   font-size: clamp(14px, 1.5vw, 17px);
   overscroll-behavior: contain;
 }
-.program::backdrop { background: #000b; }
-.program header {
+.program[open] {
   display: flex;
-  align-items: center;
-  background: var(--blue);
-  color: #101211;
-  padding-left: 1em;
+  flex-direction: column;
 }
-.program header span { margin-right: auto; }
-.program button {
+.program[data-maximized="true"] {
+  width: calc(100vw - 16px);
+  height: calc(100dvh - 16px);
+  max-height: none;
+}
+.program::backdrop { background: #000b; }
+.controls button {
   color: inherit;
   text-decoration: none;
   min-height: 44px;
   min-width: 44px;
+  border: 1px solid #0079de;
 }
-.program header button:hover { background: #93e8ff; }
-.program header button:focus-visible { outline-color: black; outline-offset: -5px; }
-.program .close { font-size: 1.6em; }
 .viewport {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   height: clamp(160px, min(53vw, 57dvh), 430px);
   touch-action: none;
   user-select: none;
@@ -49,6 +51,7 @@ body:has(.program[open]) { overflow: hidden; }
 .designation { top: 1em; left: 1em; letter-spacing: .1em; }
 .instruction { bottom: .8em; right: 1em; color: #a2ecff; }
 .controls {
+  flex: none;
   display: grid;
   grid-template-columns: 1fr 1fr .65fr .65fr;
   align-items: center;
@@ -57,7 +60,6 @@ body:has(.program[open]) { overflow: hidden; }
   background: #071018;
   border-top: 1px solid #094981;
 }
-.controls button { border: 1px solid #0079de; }
 .controls button[aria-pressed=true] { background: var(--blue); color: #03101a; }
 .controls button:hover { border-color: #a2ecff; }
 .dial { display: flex; gap: .8em; align-items: center; }
@@ -96,15 +98,17 @@ body:has(.program[open]) { overflow: hidden; }
 }
 .knob:has(:focus-visible) { outline: 2px solid var(--amber); outline-offset: 3px; }
 
-@media (max-width: 630px) {
-  .program { width: 94vw; }
+@container (max-width: 590px) {
   .viewport { height: min(68vw, 48dvh); }
   .controls { grid-template-columns: 1fr 1fr; padding: .9em; }
 }
 @media (max-height: 500px) {
-  .program { width: min(94vw, 135dvh); font-size: 13px; }
-  .viewport { height: calc(92dvh - 112px); }
-  .controls { grid-template-columns: 1fr 1fr .7fr .7fr; padding: .5em; gap: .5em; }
+  .program { font-size: 13px; }
+  .viewport { height: 62dvh; }
+  .controls { padding: .5em; gap: .5em; }
+  @container (min-width: 364px) {
+    .controls { grid-template-columns: 1fr 1fr .7fr .7fr; }
+  }
 }
 
 .flight-mode {
