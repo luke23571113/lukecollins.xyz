@@ -39,7 +39,7 @@ function drawOrbit(ctx: Context, w: number, t: number, state: Orbit) {
   }
 
   function moon() {
-    globe(ctx, axis * cos(state.moon), height * sin(state.moon), 12, -.16 * t, -.16, .2, 10, 1, green)
+    globe(ctx, axis * cos(state.moon), height * sin(state.moon), 15, -.16 * t, -.16, .2, 10, 1, green)
   }
 
   function formation() {
