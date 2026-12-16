@@ -3,12 +3,10 @@
   --edge: #45515a;
   --gold: #ffbd55;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
   position: relative;
   z-index: 2;
-  padding: 5px;
-  gap: clamp(5px, 1svh, 10px);
+  padding: 3px;
+  gap: clamp(3px, 1vw, 9px);
   border: 1px solid #667178;
   background: #0d1115;
   color: #c1e6f4;
@@ -17,13 +15,14 @@
 
 .launcher > div {
   display: grid;
-  grid-auto-rows: minmax(0, 1fr);
-  gap: clamp(2px, .8cqh, 7px);
-  min-height: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  min-width: 0;
 }
 .launcher > div + div {
-  padding-top: clamp(4px, 1cqh, 10px);
-  border-top: 1px solid var(--edge);
+  padding-left: clamp(3px, 1vw, 9px);
+  border-left: 1px solid var(--edge);
 }
 
 .launcher button {
@@ -31,8 +30,10 @@
   display: grid;
   place-items: center;
   color: inherit;
-  height: clamp(21px, 7.1cqh, 42px);
-  font-size: clamp(13px, 3cqh, 18px);
+  width: min(9.1cqw, 44px);
+  max-width: 100%;
+  height: 100%;
+  font-size: 16px;
   font-weight: 700;
   text-decoration: none;
   border: 1px solid var(--edge);
@@ -40,7 +41,7 @@
   box-shadow: inset 0 2px #25333f, inset 0 -2px #06090b;
   touch-action: manipulation;
 }
-.launcher svg { display: block; width: clamp(15px, 4cqh, 24px); max-width: 78%; pointer-events: none; }
+.launcher svg { display: block; width: min(6cqw, 23px); max-width: 78%; pointer-events: none; }
 
 .launcher button[aria-pressed="true"] {
   background: var(--cyan);
@@ -64,7 +65,7 @@
   bottom: 2px;
 }
 .launcher .commander {
-  margin-top: auto;
+  margin-left: auto;
   flex: none;
   background: #322211;
   border-color: var(--gold);
@@ -82,9 +83,9 @@
 .launcher button::after {
   position: absolute;
   z-index: 3;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
   border: 1px solid var(--cyan);
   color: #cef1ff;
   background: #071119;
@@ -96,10 +97,9 @@
   max-width: min(185px, 58vw);
   pointer-events: none;
 }
+.view-keys button:first-child::after { left: 0; transform: none; }
+.program-keys button::after, .launcher .commander::after { left: auto; right: 0; transform: none; }
 .launcher .commander::after {
-  top: auto;
-  bottom: 0;
-  transform: none;
   white-space: pre-line;
   max-width: min(216px, 70vw);
   color: var(--gold);
@@ -125,10 +125,10 @@
 }
 [data-menu="outline"] [data-open="true"] { color: var(--cyan); }
 [data-menu="outline"] [data-open="true"]::before {
-  left: -5px;
-  bottom: 25%;
-  height: 50%;
-  width: 2px;
+  left: 25%;
+  bottom: -3px;
+  height: 2px;
+  width: 50%;
 }
 [data-menu="outline"] .commander { color: #ff7066; border: 1px solid; }
 
@@ -150,44 +150,4 @@
   color: #281709;
   background: #ffb651;
   box-shadow: inset 2px 2px #ffe0a1, inset -2px -2px #aa4b17, 1px 1px #121517;
-}
-
-@media (orientation: portrait) {
-  .launcher {
-    flex-direction: row;
-    padding: 3px;
-    gap: clamp(3px, 1vw, 9px);
-  }
-  .launcher > div {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 3px;
-    min-width: 0;
-  }
-  .launcher > div + div {
-    padding: 0 0 0 clamp(3px, 1vw, 9px);
-    border-top: 0;
-    border-left: 1px solid var(--edge);
-  }
-  .launcher button {
-    width: min(9.1cqw, 44px);
-    height: 100%;
-    font-size: 16px;
-  }
-  .launcher svg { width: min(6cqw, 23px); }
-  .launcher .commander { margin: 0 0 0 auto; }
-  .launcher button::after, .launcher .commander::after {
-    top: calc(100% + 9px);
-    bottom: auto;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .view-keys button:first-child::after { left: 0; transform: none; }
-  .program-keys button::after, .launcher .commander::after { left: auto; right: 0; transform: none; }
-  [data-menu="outline"] [data-open="true"]::before {
-    left: 25%;
-    bottom: -3px;
-    height: 2px;
-    width: 50%;
-  }
 }

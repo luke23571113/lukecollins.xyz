@@ -114,6 +114,7 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
         )}
       </h1>
       <Subtitle />
+      <div className="divider" aria-hidden="true" />
       {entries.length === 0 && <p className="welcome">Welcome aboard.</p>}
       <p>Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
       <div className="shortcuts">
@@ -128,6 +129,7 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
         </span>
       </div>
 
+      <div className="divider dashed" aria-hidden="true" />
       <div role="log" aria-label="Command history" aria-live="polite">
         {entries.map((entry, index) => (
           <div className="entry" key={index}>

@@ -20,11 +20,42 @@
 
 h1 img { display: block; width: 88%; }
 .subtitle {
-  margin: .75em 0 4cqw;
+  margin-top: .75em;
   color: #d0cdc5;
   font-size: clamp(14px, 2.3cqw, 20px);
   text-wrap: balance;
 }
+.divider {
+  position: relative;
+  height: 2px;
+  margin-block: .75em;
+  filter: drop-shadow(0 0 2px #13adff) drop-shadow(0 0 6px #496affb3);
+}
+.divider::before, .divider::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.divider::before {
+  background: repeating-linear-gradient(90deg, #00baff 0% 12%, #468aff 17%,
+    #a65aff 22%, #dfbaff 24%, #9751ff 26%, #00baff 34% 50%);
+  background-size: 200% 100%;
+  animation: sweep 4.8s linear infinite;
+}
+.divider::after {
+  filter: drop-shadow(0 0 3px #d7faff);
+  background: linear-gradient(90deg, transparent 12%, white 18%, transparent 21%,
+    transparent 59%, white 62%, transparent 68%, transparent 81%, white 83%, transparent 87%);
+  animation: glint 2.4s ease-in-out infinite alternate;
+}
+.dashed::before, .dashed::after {
+  mask-image: repeating-linear-gradient(90deg, black 0 8px, transparent 8px 13px);
+  animation-delay: -1.2s;
+}
+.paused .divider::before, .paused .divider::after { animation-play-state: paused; }
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes glint { 0%, 65% { opacity: .05; } 34%, 100% { opacity: 1; } }
+
 .welcome { margin-bottom: .65em; }
 .shortcuts {
   display: flex;
@@ -38,7 +69,6 @@ h1 img { display: block; width: 88%; }
 .entry > p:first-child { margin-bottom: .5em; }
 .bio { font-size: max(16px, .87em); }
 .screen:has(.project-list) { padding-block: 2cqw; }
-.screen:has(.project-list) .subtitle { margin-bottom: 2cqw; }
 .screen:has(.bio, .project-list) :is(.entry, form) { margin-top: .8em; }
 .prompt { white-space: nowrap; }
 .prompt strong, .prompt .exit-code { color: #ff7777; }
@@ -91,10 +121,9 @@ input { width: 100%; outline: none; display: block; }
   .screen { font-size: clamp(16px, 2.7cqw, 21px); padding: clamp(20px, 4cqw, 35px) 5cqw; }
   .shortcuts { column-gap: 1.25em; margin-top: .15em; }
   .shortcuts :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
-  .subtitle { margin-bottom: clamp(18px, 3cqw, 30px); }
+  .divider { margin-block: .6em; }
   form { margin-top: .8em; }
   .screen:has(.bio) { padding-block: 3cqw; }
-  .screen:has(.bio) .subtitle { margin-bottom: 2cqw; }
   .command-list li { grid-template-columns: 8ch auto; line-height: 1.65; }
 }
 

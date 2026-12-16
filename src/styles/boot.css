@@ -24,8 +24,10 @@
   animation-timing-function: steps(104);
 }
 [data-booting] .screen .subtitle { animation-delay: 3.64s; }
+[data-booting] .screen .divider { animation-delay: 3.8s; }
 [data-booting] .screen .welcome { animation-delay: 3.93s; }
 [data-booting] .screen .shortcuts { animation-delay: 4.36s; }
+[data-booting] .screen .dashed { animation-delay: 4.5s; }
 [data-booting] .screen form { animation-delay: 4.63s; }
 
 @keyframes disconnect {
