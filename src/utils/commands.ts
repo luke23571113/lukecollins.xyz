@@ -1,13 +1,14 @@
 export const commands = [
   { name: 'help', description: 'List commands', details: 'Use help <command> for details. Try help ls.' },
-  { name: 'ls', description: 'List files', details: 'ls [-la] lists files in ~. Use -l for permissions and sizes, -a for hidden files, or -la for both.' },
-  { name: 'sh', description: 'Run a file', details: 'Run sh <file> or ./<file>. Try sh ship.sh to inspect a spacecraft or sh jump.sh to steer through a jump corridor.' },
   { name: 'about', description: 'Meet Luke', details: 'Read about Luke’s studies and interests.' },
   { name: 'projects', description: 'Browse projects', details: 'List projects with short descriptions and links to explore them.' },
-  { name: 'resume', description: 'Open résumé (PDF)', details: 'Open the résumé in a new tab. You can also type ./resume.pdf.' },
+  { name: 'resume', description: 'Open resume (PDF)', details: 'Open the resume in a new tab. You can also type ./resume.pdf.' },
   { name: 'github', description: 'View my code', details: 'Show a link to Luke’s GitHub profile.' },
   { name: 'linkedin', description: 'Connect with me', details: 'Show a link to Luke’s LinkedIn profile.' },
   { name: 'clear', description: 'Clear the terminal', details: 'Clear the screen. Previous commands are still available with the arrow keys.' },
+  { name: 'open', description: 'Open a file', details: 'Use open <file> to launch a program or open resume.pdf in a new tab. Try open ship.sh.' },
+  { name: 'ls', description: 'List files', details: 'ls [-la] lists files in ~. Use -l for permissions and sizes, -a for hidden files, or -la for both.' },
+  { name: 'sh', description: 'Run a file', details: 'Run sh <file> or ./<file>. Try sh ship.sh to inspect a spacecraft or sh jump.sh to steer through a jump corridor.' },
 ] as const
 
 export const files = [
@@ -27,7 +28,7 @@ export type Command =
   | { name: Exclude<CommandName, 'help' | 'ls'> }
 
 export function parseCommand(input: string): Command {
-  const value = input.trim().toLowerCase().normalize('NFC')
+  const value = input.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
   const [name, ...args] = value.split(/\s+/)
   if (name === 'help' || value.startsWith('help+')) {
     return { name: 'help', topic: value.slice(4).trim().replace(/^\+\s*/, '') }
@@ -40,11 +41,13 @@ export function parseCommand(input: string): Command {
     }
     return { name: 'ls', all: args.some(arg => arg.includes('a')), long: args.some(arg => arg.includes('l')) }
   }
-  if (/^(?:\.\/)?(?:resume|résumé)(?:\.pdf)?$/.test(value)) return { name: 'resume' }
+  if (/^(?:\.\/)?resume(?:\.pdf)?$/.test(value)) return { name: 'resume' }
 
-  const file = value.replace(/^sh\s+/, '').replace(/^\.\//, '')
+  const file = value.replace(/^(?:sh|open)\s+/, '').replace(/^\.\//, '')
   const match = files.find(entry => entry.name === file)
+  if (name === 'open' && match?.name === 'resume.pdf') return { name: 'resume' }
   if (match && match.name !== 'resume.pdf') return { name: 'run', file: match.name }
+  if (name === 'open' && args.length) return { name: 'error', message: "File not found. Type 'ls' to list files." }
   if (name === 'sh' && args.length) return { name: 'error', message: "Can't run that file. Type 'ls' to list files." }
   const cmd = commands.find(cmd => cmd.name === value)
   if (cmd && cmd.name !== 'help' && cmd.name !== 'ls') return { name: cmd.name }

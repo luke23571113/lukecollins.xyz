@@ -72,12 +72,22 @@ export default function ProgramWindow({ program, paused, close }: Props) {
     const m = motion.current
     const dt = t - m.last
     m.last = t
+    const target = Number(ship ? power === 100 : active)
+    m.boost = stopped ? target : target + (m.boost - target) * Math.exp(-dt * 4)
     if (ship) {
-      if (active) m.yaw += dt * .35
-      drawShip(ctx, width, t, -1.02 + m.yaw + aim.x, .56 + aim.y, trim, power)
+      const rush = Math.max(0, power - 90)
+      m.travel += dt * (power * 1.8 + rush * 35 + m.boost * 900)
+      if (active) {
+        if (target) {
+          // ease into a trailing view on the shortest arc
+          const delta = Math.PI - (m.yaw + aim.x - 1.02)
+          m.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 3))
+        } else {
+          m.yaw += dt * .35
+        }
+      }
+      drawShip(ctx, width, t, -1.02 + m.yaw + aim.x, .56 + aim.y, trim, power, m.travel, m.boost)
     } else {
-      const target = Number(active)
-      m.boost = stopped ? target : target + (m.boost - target) * Math.exp(-dt * 4)
       m.travel += dt * (.2 + power * .043 + m.boost * 9)
       drawJump(ctx, width, m.travel, m.boost, trim, aim.x, aim.y)
     }
@@ -140,8 +150,11 @@ export default function ProgramWindow({ program, paused, close }: Props) {
             onPointerMove={event => {
               if (event.currentTarget.hasPointerCapture(event.pointerId)) point(event)
             }}>
-            <Display draw={draw} paused={stopped} />
+            <Display draw={draw} paused={stopped} fps={ship ? 60 : 30} />
             <div className="designation">{ship ? 'KESTREL / 07' : 'TRANSIT / 01'}</div>
+            {ship && power > 90 && (
+              <div className="flight-mode">{power === 100 ? 'HYPERDRIVE' : 'OVERDRIVE'}</div>
+            )}
             <div className="instruction">{hint}</div>
           </div>
           <div className="controls">
@@ -150,7 +163,7 @@ export default function ProgramWindow({ program, paused, close }: Props) {
             <button aria-pressed={active && !stopped} onClick={() => {
               setActive(stopped || !active)
               setStopped(false)
-            }}>{ship ? 'spin' : 'jump'}</button>
+            }}>{ship ? (power === 100 ? 'chase' : 'spin') : 'jump'}</button>
             <button onClick={reset}>reset</button>
           </div>
         </>}

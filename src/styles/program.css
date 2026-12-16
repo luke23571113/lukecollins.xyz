@@ -106,3 +106,13 @@ body:has(.program[open]) { overflow: hidden; }
   .viewport { height: calc(92dvh - 112px); }
   .controls { grid-template-columns: 1fr 1fr .7fr .7fr; padding: .5em; gap: .5em; }
 }
+
+.flight-mode {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  font-size: .8em;
+  letter-spacing: .1em;
+  color: #bcffff;
+  text-shadow: 0 0 6px #00baff;
+}

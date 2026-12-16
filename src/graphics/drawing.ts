@@ -43,11 +43,11 @@ export function stars(ctx: Context, width: number, time: number) {
 
 // orthographic projection, skipping the far hemisphere
 export function globe(ctx: Context, x: number, y: number, r: number, spin: number,
-  pitch: number, tilt: number, divisions = 16, progress = 1) {
+  pitch: number, tilt: number, divisions = 16, progress = 1, color?: string) {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(tilt)
-  ring(ctx, 0, 0, r, blue, 1.6)
+  ring(ctx, 0, 0, r, color ?? blue, 1.6)
   ctx.fillStyle = '#00030a'
   ctx.fill()
   const cp = Math.cos(pitch), sp = Math.sin(pitch)
@@ -76,7 +76,7 @@ export function globe(ctx: Context, x: number, y: number, r: number, spin: numbe
       segment(i * step - Math.PI / 2, j * Math.PI / samples, j === 0)
     }
   }
-  ctx.strokeStyle = '#009cf6'
+  ctx.strokeStyle = color ?? '#009cf6'
   ctx.lineWidth = r < 20 ? .95 : 1.1
   ctx.stroke()
   ctx.restore()

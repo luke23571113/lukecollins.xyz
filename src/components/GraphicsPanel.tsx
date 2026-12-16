@@ -16,7 +16,7 @@ export default function GraphicsPanel({ paused, stage }: Props & { stage: number
   const [channel, setChannel] = useState(0)
   return (
     <>
-      <figure className="frame lunar" data-waiting={stage < 2} aria-label="Moon and red formation orbiting a planet">
+      <figure className="frame lunar" data-waiting={stage < 2} aria-label="Green moon and red formation orbiting a blue planet">
         <figcaption>lunar orbit</figcaption>
         <div className="scene"><Display draw={lunarOrbit} paused={paused} /></div>
       </figure>
@@ -27,7 +27,8 @@ export default function GraphicsPanel({ paused, stage }: Props & { stage: number
           <LinkRates />
         </div>
       </figure>
-      <figure className="frame flyby" data-waiting={stage < 4} aria-label="Spacecraft on a gravity assist trajectory">
+      <figure className="frame flyby" data-waiting={stage < 4}
+        aria-label="Gravity assist with a solid green trail, dotted predicted path and a diamond at closest approach">
         <figcaption>gravity assist</figcaption>
         <div className="scene"><Display draw={gravityAssist} paused={paused} /></div>
       </figure>

@@ -1,4 +1,4 @@
-import { blue, dim, globe, green, ice, mid, path, red, simulate, stars, type Context, type Point } from './drawing'
+import { blue, dim, globe, green, ice, mid, path, red, ring, simulate, stars, type Context, type Point } from './drawing'
 
 const { sin, cos, PI, sqrt, acos } = Math
 
@@ -39,7 +39,7 @@ function drawOrbit(ctx: Context, w: number, t: number, state: Orbit) {
   }
 
   function moon() {
-    globe(ctx, axis * cos(state.moon), height * sin(state.moon), 12, -.16 * t, -.16, .2, 10)
+    globe(ctx, axis * cos(state.moon), height * sin(state.moon), 12, -.16 * t, -.16, .2, 10, 1, green)
   }
 
   function formation() {
@@ -73,8 +73,8 @@ function flyby(pass: number) {
     return [r * cos(angle), r * sin(angle)]
   }
   const route = Array.from({ length: 161 }, (_, i) => at(limit * (i / 80 - 1)))
-  const trail: Point[] = []
-  return { pass, angle: -limit, limit, eccentricity, p, at, route, trail }
+  const turn = 2 * Math.asin(1 / eccentricity)
+  return { pass, angle: -limit, limit, eccentricity, p, at, route, turn }
 }
 
 type Flight = ReturnType<typeof flyby>
@@ -86,10 +86,32 @@ export function createGravityAssist() {
     // conservation of angular momentum
     const radius = state.p / (1 + state.eccentricity * cos(state.angle))
     state.angle += dt * sqrt(430000 * state.p) / (radius * radius)
-    state.trail.push(state.at(state.angle))
-    if (state.trail.length > 24) state.trail.shift()
     if (state.angle > state.limit) Object.assign(state, flyby(state.pass + 1))
   }, drawFlyby)
+}
+
+// incoming and outgoing velocity directions in the orbital plane
+function turnDiagram(ctx: Context, x: number, y: number, turn: number) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.fillStyle = blue
+  ctx.fillText('TURN', 40, -3)
+  ctx.fillStyle = ice
+  ctx.fillText((turn * 180 / PI).toFixed(1) + '°', 40, 17)
+  ctx.rotate(-PI / 2 + turn / 2)
+  path(ctx, [[-29, 0], [0, 0]], green, 1.6)
+  ctx.setLineDash([3, 3])
+  path(ctx, [[0, 0], [31, 0]], mid, 1.2)
+  ctx.setLineDash([])
+  ctx.beginPath()
+  ctx.arc(0, 0, 18, -turn, 0)
+  ctx.strokeStyle = blue
+  ctx.stroke()
+  ctx.rotate(-turn)
+  path(ctx, [[0, 0], [29, 0]], green, 1.6)
+  path(ctx, [[22, -3], [29, 0], [22, 3]], green, 1.6)
+  ring(ctx, 0, 0, 3, ice, 1.4)
+  ctx.restore()
 }
 
 function drawFlyby(ctx: Context, w: number, t: number, state: Flight) {
@@ -106,22 +128,54 @@ function drawFlyby(ctx: Context, w: number, t: number, state: Flight) {
   }
 
   const scale = w / 360
-  const project = ([x, y]: Point): Point => [center + x * scale, horizon - 60 * Math.atan(y / 120)]
+  const project = ([x, y]: Point): Point => [center + x * scale, horizon - 65 * Math.atan(y / 110)]
   const route = state.route.map(project)
   const position = state.at(state.angle)
+  const craft = project(position)
+  const [x, y] = craft
+  const radius = Math.min(46, 44 * scale)
+  const periapsis = route[80][0]
+  ctx.save()
   ctx.globalAlpha = Math.min(1, (260 + position[0]) / 36)
-  ctx.setLineDash([3, 5])
-  for (const i of [4, 9, 18, 34, 56, 80]) {
-    const [x, y] = route[i]
-    path(ctx, [[x, y], route[160 - i]], mid)
-    path(ctx, [[x - 4, horizon], [x + 4, horizon]], blue)
+  const fontSize = Math.max(14, Math.min(20, 2000 / ctx.canvas.clientHeight))
+  ctx.font = `${fontSize}px "MesloLGS NF", monospace`
+  turnDiagram(ctx, w * .1, horizon - 35, state.turn)
+  for (const i of [7, 16, 32, 54]) {
+    const [gx] = route[i]
+    ctx.setLineDash([3, 5])
+    path(ctx, [route[i], route[160 - i]], dim)
+    ctx.setLineDash([])
+    path(ctx, [[gx - 4, horizon], [gx + 4, horizon]], blue)
   }
-  path(ctx, route, blue, 1.3)
+  ctx.setLineDash([4, 4])
+  path(ctx, [[center, horizon], craft], mid, 1.15)
   ctx.setLineDash([])
-  if (state.trail.length > 1) path(ctx, state.trail.map(project), ice, 2)
-  const [x, y] = project(position)
+  path(ctx, [[center + radius, horizon], [periapsis, horizon]], blue, 1.35)
+  for (let tick = center + radius + 7; tick < periapsis - 7; tick += 7) {
+    path(ctx, [[tick, horizon - 3], [tick, horizon + 3]], blue)
+  }
+
+  // anchor the dots at the exit so they stay fixed as the ship advances
+  const next = Math.ceil((state.angle / state.limit + 1) * (route.length - 1) / 2)
+  ctx.lineCap = 'round'
+  path(ctx, [...route.slice(0, next), craft], green, 2)
+  ctx.setLineDash([.4, 6])
+  path(ctx, [...route.slice(next).reverse(), craft], green, 2.2)
+  ctx.setLineDash([])
+  for (const i of [16, 144]) {
+    const [nx, ny] = route[i]
+    ring(ctx, nx, ny, 3.3, green, 1.6)
+    ctx.fillStyle = '#00030a'
+    ctx.fill()
+  }
+  ctx.save()
+  ctx.translate(periapsis, horizon)
+  path(ctx, [[0, -6], [6, 0], [0, 6], [-6, 0]], ice, 1.6, '#001921')
+  ctx.fillStyle = ice
+  ctx.fillText('Pe', 13, fontSize / 3)
+  ctx.restore()
   const [px, py] = project(state.at(state.angle - .005))
-  ship(ctx, x, y, Math.atan2(y - py, x - px), 7)
-  ctx.globalAlpha = 1
-  globe(ctx, center, horizon, Math.min(46, 44 * scale), -.16 * t, .26, -.15, 16)
+  ship(ctx, x, y, Math.atan2(y - py, x - px), 8)
+  ctx.restore()
+  globe(ctx, center, horizon, radius, -.16 * t, .26, -.15, 16)
 }

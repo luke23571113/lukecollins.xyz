@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 import type { Scene } from '../graphics/drawing'
 
-type Props = { paused: boolean }
+type Props = { paused: boolean; draw: Scene; channel?: number; fps?: number }
 
-export default function Display({ draw, paused, channel = 0 }: Props & { draw: Scene; channel?: number }) {
+export default function Display({ draw, paused, channel = 0, fps = 30 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const elapsed = useRef(0)
 
@@ -32,7 +32,7 @@ export default function Display({ draw, paused, channel = 0 }: Props & { draw: S
     }
 
     function animate(now: number) {
-      if (now - previous >= 1000 / 30 - 1) {
+      if (now - previous >= 1000 / fps - 1) {
         elapsed.current += Math.min(now - previous, 100) / 1000
         previous = now
         paint()
@@ -55,7 +55,7 @@ export default function Display({ draw, paused, channel = 0 }: Props & { draw: S
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [still, paused, channel])
+  }, [still, paused, channel, fps])
 
   return <canvas ref={canvas} aria-hidden="true" />
 }

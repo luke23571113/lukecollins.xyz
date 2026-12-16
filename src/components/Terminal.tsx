@@ -1,7 +1,7 @@
 import PixelName from './PixelName'
 import ProgramWindow from './ProgramWindow'
 import Subtitle from './Subtitle'
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { commands, files, parseCommand, type Command, type Program } from '../utils/commands'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
@@ -61,8 +61,9 @@ function Output({ entry, run }: { entry: Entry; run: (name: string) => void }) {
           <p className="file-hint">Type 'sh ship.sh' or tap a file.</p>
         </>
       )
+    case 'open':
     case 'sh':
-      return <p>Run 'sh &lt;file&gt;' or type 'ls' to list files.</p>
+      return <p>Run '{command.name} &lt;file&gt;' or type 'ls' to list files.</p>
     case 'about':
       return <p className="bio">{profile.about}</p>
     case 'projects':
@@ -79,7 +80,7 @@ function Output({ entry, run }: { entry: Entry; run: (name: string) => void }) {
         </ul>
       )
     case 'resume':
-      return <ExternalLink href={profile.resume} label="Résumé (PDF)" />
+      return <ExternalLink href={profile.resume} label="Resume (PDF)" />
     case 'github':
     case 'linkedin':
       return <ExternalLink href={profile[command.name]} label={profileLabels[command.name]} />
@@ -106,7 +107,20 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
   const [program, setProgram] = useState<Program>()
   const draft = useRef('')
   const field = useRef<HTMLInputElement>(null)
+  const cursor = useRef<HTMLSpanElement>(null)
   const scrollArea = useRef<HTMLDivElement>(null)
+
+  function syncCursor() {
+    const command = field.current
+    const block = cursor.current
+    if (!command || !block) return
+    const index = command.selectionStart ?? command.value.length
+    block.hidden = index !== command.selectionEnd
+    block.style.left = `calc(${index}ch - ${command.scrollLeft}px)`
+    block.textContent = command.value.charAt(index)
+  }
+
+  useLayoutEffect(syncCursor, [input])
 
   useEffect(() => {
     const command = field.current
@@ -223,9 +237,12 @@ export default function Terminal({ revision, booting, paused }: { revision: stri
             enterKeyHint="go"
             value={input}
             onChange={event => setInput(event.target.value)}
+            onSelect={syncCursor}
+            onFocus={syncCursor}
+            onScroll={syncCursor}
             onKeyDown={recall}
           />
-          {!input && <span className="cursor" />}
+          <span ref={cursor} className="cursor" aria-hidden="true" />
         </div>
       </form>
       {program && <ProgramWindow program={program} paused={paused} close={() => setProgram(undefined)} />}

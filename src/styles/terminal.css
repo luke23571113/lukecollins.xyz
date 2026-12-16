@@ -82,22 +82,29 @@ h1 img { display: block; width: 88%; }
 }
 
 form { display: flex; align-items: center; gap: 1ch; }
-.input-area { flex: 1; min-width: 0; position: relative; }
-input { width: 100%; outline: none; caret-color: var(--amber); display: block; }
+.input-area { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+input { width: 100%; outline: none; display: block; }
+.input-area input { width: calc(100% - 1ch); caret-color: transparent; }
 .cursor {
   position: absolute;
   top: 12%;
   width: 1ch;
   height: 76%;
+  line-height: 1.12;
+  color: #101010;
   pointer-events: none;
-  border: 1px solid var(--amber);
+  user-select: none;
   background-color: var(--amber);
   animation: blink 1.2s steps(1) infinite;
 }
-input:has(+ .cursor) { caret-color: transparent; }
 .paused .cursor { animation: none; }
 @media (max-width: 560px), (pointer: coarse) {
-  input:not(:focus) + .cursor { background: transparent; animation: none; }
+  input:not(:focus) + .cursor {
+    color: transparent;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--amber);
+    animation: none;
+  }
 }
 @keyframes blink { 70% { opacity: .35; } }
 
