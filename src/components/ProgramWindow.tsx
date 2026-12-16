@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { createPortal } from 'react-dom'
 import type { Program } from '../utils/commands'
 import type { Scene } from '../graphics/drawing'
 import { drawShip } from '../graphics/ship'
@@ -117,7 +116,7 @@ export default function ProgramWindow({ program, paused, close }: Props) {
   }
 
   const hint = ship ? 'drag to rotate' : 'drag to steer'
-  return createPortal(
+  return (
     <dialog className="program" ref={dialog} aria-labelledby="program-name"
       onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === event.currentTarget) close() }}>
@@ -168,6 +167,6 @@ export default function ProgramWindow({ program, paused, close }: Props) {
           </div>
         </>}
       </div>
-    </dialog>, document.body
+    </dialog>
   )
 }

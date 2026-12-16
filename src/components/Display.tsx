@@ -43,6 +43,7 @@ export default function Display({ draw, paused, channel = 0, fps = 30 }: Props) 
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame)
       if (!element.clientWidth || !element.clientHeight) return
+      previous = performance.now()
       const ratio = Math.min(window.devicePixelRatio, 2)
       element.width = Math.round(element.clientWidth * ratio)
       element.height = Math.round(element.clientHeight * ratio)

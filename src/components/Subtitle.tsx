@@ -15,13 +15,13 @@ export default function Subtitle() {
       </span>
       {' + '}
       <span className="subject">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path fill="#ffb76b" d="M1 15v-5l9-9 5 5-9 9z" />
-          <path fill="#ff80a7" d="M9 2l2-2h2l3 3v2l-2 2z" />
-          <path fill="#ffd9a0" d="M1 15v-5l5 5z" />
-          <path fill="#91eaff" d="M8 3l1-1 5 5-1 1zM1 13l2 2H1z" />
-          <path className="pencil" fill="#bc87ff" d="M1 10l7-7 5 5-7 7z" />
-          <path fill="#fff" opacity=".55" d="M2 11l7-7 1 1-7 7z" />
+        <svg viewBox="0 0 18 16" aria-hidden="true">
+          <path fill="#c89aff" d="M0 1h18v14H0z" />
+          <path className="film-strip" stroke="#160c29" strokeWidth="2" strokeDasharray="2 2" d="M2 1v14M16 1v14" />
+          <path fill="#412075" d="M4 2h10v12H4z" />
+          <path fill="#ffd875" d="M10 4h3v3h-3z" />
+          <path fill="#ff81b0" d="M4 9h2V7h2v2h2v2h2v3H4z" />
+          <path fill="#60dbff" d="M7 12h2v-2h2V8h2v2h1v4H7z" />
         </svg>
         {profile.studies[1]}
       </span>

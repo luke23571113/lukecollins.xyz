@@ -24,29 +24,6 @@ body {
   background-position: center;
 }
 
-#root {
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  padding: clamp(12px, 3svh, 30px) 0;
-}
-
-.workstation {
-  position: relative;
-  width: min(90vw, 1280px, 150svh);
-  display: grid;
-  --caption: clamp(12px, 1.1vw, 15px);
-  grid-template-columns: 50fr 18fr 32fr;
-  grid-template-rows: repeat(2, clamp(205px, min(22vw, 31svh), 298px)) clamp(158px, min(18vw, 25svh), 255px);
-  gap: clamp(12px, 1.2vw, 20px);
-}
-
-.frame {
-  position: relative;
-  border: 1px solid var(--line);
-  background: #050505;
-}
-
 button, input {
   border: 0;
   border-radius: 0;
@@ -66,22 +43,3 @@ button, a {
 button:hover, a:hover { color: var(--paper); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 ::selection { background: var(--amber); color: #111; }
-
-@media (max-width: 820px), (orientation: portrait), (max-height: 520px) {
-  .workstation {
-    width: min(92vw, 940px);
-    --caption: 12px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto;
-    gap: 8px;
-  }
-}
-
-@media (max-width: 560px) {
-  #root { height: 100dvh; }
-  .workstation {
-    height: 100%;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .workstation .terminal { height: auto; }
-}
