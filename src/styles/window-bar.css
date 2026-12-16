@@ -27,7 +27,8 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.terminal .window-title { padding-left: 2.3cqw; }
+.terminal .window-title { padding-left: 2.3cqw; gap: .4em; }
+.terminal .window-title svg { flex: none; width: 1em; }
 
 .window-bar button {
   flex: none;
@@ -57,9 +58,6 @@
 }
 [data-revision="1"] .frame:not(.terminal) .window-title { text-transform: uppercase; }
 [data-revision="2"] .window-title { color: var(--amber); }
-@container (min-width: 320px) {
-  [data-revision="2"] .terminal .window-title::before { content: '>_'; margin-right: .8em; }
-}
 
 @media (pointer: coarse), (max-width: 560px) {
   :is(.frame, .program) .window-bar {

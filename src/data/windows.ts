@@ -1,6 +1,6 @@
 // the same order drives boot and tile placement
 export const desktopWindows = [
-  { id: 'terminal', title: 'visitor@luke: ~', label: 'Personal terminal' },
+  { id: 'terminal', title: 'terminal', label: 'Personal terminal' },
   { id: 'lunar', title: 'lunar orbit', label: 'Green moon and red formation orbiting a blue planet' },
   { id: 'relay', title: 'downlink', label: 'Satellite transmitting to the planet below' },
   {

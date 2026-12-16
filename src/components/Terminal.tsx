@@ -19,7 +19,7 @@ const desktop = window.matchMedia('(min-width: 561px) and (pointer: fine)')
 function Prompt({ previous }: { previous?: Entry }) {
   return (
     <span className="prompt" aria-hidden="true">
-      luke <strong>::</strong> <span className="directory">~</span>{' '}
+      guest@luke <strong>::</strong> <span className="directory">~</span>{' '}
       {previous?.command.name === 'error' && <span className="exit-code">127 </span>}
       <span className="chevron">»</span>
     </span>

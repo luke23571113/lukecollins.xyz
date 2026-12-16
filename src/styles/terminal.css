@@ -60,8 +60,8 @@ h1 img { display: block; width: 88%; }
   color: #d0cdc5;
 }
 
-form { display: flex; align-items: center; gap: 1ch; }
-.input-area { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+form { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1ch; }
+.input-area { flex: 1 1 7ch; min-width: 0; position: relative; overflow: hidden; }
 input { width: 100%; outline: none; display: block; }
 .input-area input { width: calc(100% - 1ch); caret-color: transparent; }
 .cursor {
@@ -100,6 +100,10 @@ input { width: 100%; outline: none; display: block; }
 
 @container (max-width: 450px) {
   .shortcuts { column-gap: 5cqw; }
+}
+
+@container (max-width: 260px) {
+  .prompt { white-space: normal; }
 }
 
 @media (max-width: 350px) {

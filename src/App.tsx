@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import AppIcon from './components/AppIcon'
 import Boot from './components/Boot'
 import GraphicsPanel from './components/GraphicsPanel'
 import Launcher from './components/Launcher'
@@ -73,7 +74,7 @@ export default function App() {
             return (
               <section key={id} className={`${id} frame`} aria-label={label}
                 data-window={id} data-waiting={waiting} hidden={hidden} style={{ gridArea: id }}>
-                <WindowBar title={title} name={id === 'terminal' ? 'terminal' : title}
+                <WindowBar title={title} icon={id === 'terminal' && <AppIcon id={id} />}
                   maximized={maximized === id}
                   onToggle={() => change({ type: 'toggle', id })} onClose={() => change({ type: 'close', id })}
                   paused={paused} onPlayback={id === visible[0] ? () => setPaused(!paused) : undefined} />

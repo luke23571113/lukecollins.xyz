@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import '../styles/window-bar.css'
 
 type Props = {
   title: string
-  name: string
+  icon?: ReactNode
+  name?: string
   maximized: boolean
   onToggle: () => void
   onClose: () => void
@@ -10,14 +12,14 @@ type Props = {
   onPlayback?: () => void
 }
 
-export default function WindowBar({ title, name, maximized, onToggle, onClose, paused, onPlayback }: Props) {
+export default function WindowBar({ title, icon, name = title, maximized, onToggle, onClose, paused, onPlayback }: Props) {
   const resizeLabel = `${maximized ? 'Restore' : 'Maximize'} ${name}`
   const playbackLabel = `${paused ? 'Play' : 'Pause'} animations (${name})`
 
   return (
     <header className="window-bar">
       <span className="window-title" onDoubleClick={onToggle} title={`Double-click to ${resizeLabel.toLowerCase()}`}>
-        {title}
+        {icon}{title}
       </span>
       {onPlayback && (
         <button type="button" data-action="playback" onClick={onPlayback} aria-label={playbackLabel} title={playbackLabel}>
