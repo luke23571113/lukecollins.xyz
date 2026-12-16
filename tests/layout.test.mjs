@@ -11,7 +11,8 @@ const vite = await createServer({
 const { desktopReducer, getLayout, getPreset, initialDesktop } = await vite.ssrLoadModule('/src/utils/layout.ts')
 await vite.close()
 
-const all = ['terminal', 'lunar', 'relay', 'flyby', 'signals']
+const defaults = ['terminal', 'lunar', 'relay', 'flyby', 'radar']
+const all = [...defaults, 'signals']
 const compact = ['terminal', 'lunar', 'relay']
 
 test('preset boundaries prioritize short landscape', () => {
@@ -25,13 +26,23 @@ test('preset boundaries prioritize short landscape', () => {
 })
 
 test('opening grid and selected reflows', () => {
-  assert.deepEqual(initialDesktop, { open: all, maximized: null })
-  assert.equal(getLayout(all, null, 'wide').areas, '"terminal terminal lunar" "terminal terminal relay" "flyby signals signals"')
-  assert.equal(getLayout(all.slice(1), null, 'wide').areas, '"lunar relay" "flyby signals"')
+  assert.deepEqual(initialDesktop, { open: defaults, maximized: null })
+  assert.equal(getLayout(defaults, null, 'wide').areas, '"terminal terminal lunar" "terminal terminal relay" "flyby radar radar"')
+  assert.equal(getLayout(defaults.slice(1), null, 'wide').areas, '"lunar relay" "flyby radar"')
   assert.equal(getLayout(all.slice(0, 4), null, 'wide').areas, '"terminal lunar" "terminal relay" "flyby flyby"')
   assert.equal(getLayout(all.slice(0, 4), null, 'narrow').areas, '"terminal terminal" "lunar relay" "flyby flyby"')
   assert.equal(getLayout(all, null, 'short').areas, '"terminal lunar" "terminal relay"')
   assert.equal(getLayout(all, null, 'phone').areas, '"terminal terminal" "lunar relay"')
+})
+
+test('the optional monitor fits beside radar and view 2 restores the opening layout', () => {
+  const expanded = desktopReducer(initialDesktop, { type: 'launch', id: 'signals' })
+  assert.deepEqual(expanded.open, all)
+  assert.equal(getLayout(expanded.open, null, 'wide').areas, '"terminal terminal lunar" "terminal terminal relay" "flyby radar signals"')
+  assert.equal(getLayout(expanded.open, null, 'narrow').areas, '"terminal terminal" "lunar relay" "flyby radar" "signals signals"')
+  const instruments = desktopReducer(expanded, { type: 'view', key: '3' })
+  assert.equal(getLayout(instruments.open, null, 'wide').areas, '"lunar lunar relay relay flyby flyby" "radar radar radar signals signals signals"')
+  assert.deepEqual(desktopReducer(expanded, { type: 'view', key: '2' }), initialDesktop)
 })
 
 function checkCoverage({ visible, areas }) {
@@ -52,8 +63,8 @@ function checkCoverage({ visible, areas }) {
   }
 }
 
-test('all 32 window sets fill each preset and survive maximize, restore and close', () => {
-  for (let mask = 0; mask < 32; mask++) {
+test('all window sets fill each preset and survive maximize, restore and close', () => {
+  for (let mask = 0; mask < 2 ** all.length; mask++) {
     const open = all.filter((_, i) => mask & (1 << i))
     const desktop = { open, maximized: null }
     for (const preset of ['wide', 'narrow', 'short', 'phone']) {
@@ -82,7 +93,7 @@ test('rotation clears an excluded maximization without reopening closed tiles', 
   assert.deepEqual(getLayout(phone.open, phone.maximized, 'wide').visible, state.open)
 })
 
-test('all 120 close orders preserve registry order and end on an empty desktop', () => {
+test('all close orders preserve registry order and end on an empty desktop', () => {
   function visit(state) {
     if (!state.open.length) return 1
     let total = 0
@@ -94,6 +105,7 @@ test('all 120 close orders preserve registry order and end on an empty desktop',
     return total
   }
   assert.equal(visit(initialDesktop), 120)
+  assert.equal(visit({ open: all, maximized: null }), 720)
 })
 
 test('the launcher restores a closed window in order and toggles an open window', () => {
@@ -109,8 +121,22 @@ test('the launcher restores a closed window in order and toggles an open window'
 test('view keys work from an empty desktop and respect phone visibility', () => {
   const empty = { open: [], maximized: null }
   const view = key => desktopReducer(empty, { type: 'view', key })
-  assert.deepEqual(view('1'), initialDesktop)
-  assert.deepEqual(view('2'), { open: ['terminal'], maximized: null })
+  assert.deepEqual(view('1'), { open: ['terminal'], maximized: null })
+  assert.deepEqual(view('2'), initialDesktop)
+  assert.deepEqual(getLayout(view('2').open, null, 'phone').visible, compact)
   assert.deepEqual(view('3'), { open: all.slice(1), maximized: null })
   assert.deepEqual(getLayout(view('3').open, null, 'phone').visible, ['lunar', 'relay'])
+})
+
+test('pressing the same view key restores closed tiles and clears maximization', () => {
+  for (const key of ['1', '2', '3']) {
+    const action = { type: 'view', key }
+    const preset = desktopReducer(initialDesktop, action)
+    for (const id of preset.open) {
+      const closed = desktopReducer(preset, { type: 'close', id })
+      const maximized = desktopReducer(preset, { type: 'toggle', id })
+      assert.deepEqual(desktopReducer(closed, action), preset)
+      assert.deepEqual(desktopReducer(maximized, action), preset)
+    }
+  }
 })

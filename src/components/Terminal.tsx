@@ -11,10 +11,12 @@ type Props = {
   revision: string
   paused: boolean
   enabled: boolean
+  onTerminalOnly?: () => void
   openProgram: (program: Program) => void
 }
 
-const desktop = window.matchMedia('(min-width: 561px) and (pointer: fine)')
+const desktop = window.matchMedia('(pointer: fine)')
+const editable = 'input, textarea, select, [contenteditable], dialog'
 
 function Prompt({ previous }: { previous?: Entry }) {
   return (
@@ -26,7 +28,7 @@ function Prompt({ previous }: { previous?: Entry }) {
   )
 }
 
-export default function Terminal({ revision, paused, enabled, openProgram }: Props) {
+export default function Terminal({ revision, paused, enabled, onTerminalOnly, openProgram }: Props) {
   const [input, setInput] = useState('')
   const [entries, setEntries] = useState<Entry[]>([])
   const [history, setHistory] = useState<string[]>([])
@@ -44,7 +46,7 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
     function handleClick(event: MouseEvent) {
       const target = event.target
       if (!(target instanceof Element) || event.defaultPrevented) return
-      if (target.closest('input, textarea, select, [contenteditable], a, label, button, header, figcaption, dialog')) return
+      if (target.closest(editable) || target.closest('a, label, button')) return
       if (window.getSelection()?.toString()) return
       if (desktop.matches) focusPrompt()
       else if (screen.current?.contains(target)) {
@@ -53,26 +55,42 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
       }
     }
 
-    function handleTyping(event: KeyboardEvent) {
-      if (!desktop.matches || event.defaultPrevented || event.isComposing) return
-      if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return
-      if (window.getSelection()?.toString()) return
-      const target = event.target
-      if (target instanceof Element) {
-        if (target.closest('input, textarea, select, [contenteditable], dialog')) return
-        if (event.key === ' ' && target.closest('button, a')) return
-      }
-      // let the browser insert the first character
+    // changing focus during keydown can lose the first character
+    const insertText = (text: string) => {
       focusPrompt()
+      const { selectionStart, selectionEnd, value } = command
+      command.setRangeText(text, selectionStart ?? value.length, selectionEnd ?? value.length, 'end')
+      setInput(command.value)
+      syncCursor()
+    }
+
+    function handleTyping(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.key.length !== 1) return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target
+      if (target instanceof Element && target.closest(editable)) return
+      if (event.key === ' ' && target instanceof Element && target.closest('button, a')) return
+      event.preventDefault()
+      insertText(event.key)
+    }
+
+    function handlePaste(event: ClipboardEvent) {
+      if (event.defaultPrevented || (event.target instanceof Element && event.target.closest(editable))) return
+      const text = event.clipboardData?.getData('text/plain')
+      if (!text) return
+      event.preventDefault()
+      insertText(text)
     }
 
     if (!started.current && desktop.matches && document.activeElement === document.body) focusPrompt()
     started.current = true
     document.addEventListener('click', handleClick)
     document.addEventListener('keydown', handleTyping)
+    document.addEventListener('paste', handlePaste)
     return () => {
       document.removeEventListener('click', handleClick)
       document.removeEventListener('keydown', handleTyping)
+      document.removeEventListener('paste', handlePaste)
     }
   }, [enabled])
 
@@ -117,8 +135,17 @@ export default function Terminal({ revision, paused, enabled, openProgram }: Pro
         <Subtitle />
         <div className="divider" aria-hidden="true" />
       </header>
-      {entries.length === 0 && <p className="welcome">Welcome aboard.</p>}
-      <p>Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
+      {entries.length === 0 && (
+        <p className="welcome">
+          Welcome aboard.
+          {onTerminalOnly && history.length === 0 && (
+            <button className="view-hint" onClick={onTerminalOnly}>
+              Press <kbd>1</kbd> for terminal-only view.
+            </button>
+          )}
+        </p>
+      )}
+      <p className="command-hint">Type '<button onClick={() => run('help')}>help</button>' or tap a command.</p>
       <div className="shortcuts">
         <span>
           <button onClick={() => run('about')}>about</button>

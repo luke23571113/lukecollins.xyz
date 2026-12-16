@@ -14,7 +14,14 @@ export type DesktopAction =
   | { type: 'resize'; preset: Preset }
 
 const order = desktopWindows.map(panel => panel.id)
-export const initialDesktop: Desktop = { open: order, maximized: null }
+
+export function viewWindows(key: ViewKey): WindowId[] {
+  if (key === '1') return ['terminal']
+  if (key === '2') return order.filter(id => id !== 'signals')
+  return order.filter(id => id !== 'terminal')
+}
+
+export const initialDesktop: Desktop = { open: viewWindows('2'), maximized: null }
 
 export function getPreset(width: number, height: number): Preset {
   if (width > height && height <= 520) return 'short'
@@ -24,17 +31,13 @@ export function getPreset(width: number, height: number): Preset {
 }
 
 export function eligible(id: WindowId, preset: Preset) {
-  if (preset === 'phone' || preset === 'short') return id !== 'flyby' && id !== 'signals'
+  if (preset === 'phone' || preset === 'short') return id === 'terminal' || id === 'lunar' || id === 'relay'
   return true
 }
 
 export function desktopReducer(state: Desktop, action: DesktopAction): Desktop {
   const { open, maximized } = state
-  if (action.type === 'view') {
-    if (action.key === '1') return initialDesktop
-    if (action.key === '2') return { open: ['terminal'], maximized: null }
-    return { open: order.filter(id => id !== 'terminal'), maximized: null }
-  }
+  if (action.type === 'view') return { open: viewWindows(action.key), maximized: null }
   if (action.type === 'resize') {
     // a smaller viewport can hide an instrument without closing it
     if (maximized && !eligible(maximized, action.preset)) return { open, maximized: null }
@@ -54,7 +57,7 @@ export function desktopReducer(state: Desktop, action: DesktopAction): Desktop {
 }
 
 function rows(ids: WindowId[], preset: Preset): WindowId[][] {
-  const [a, b, c, d, e] = ids
+  const [a, b, c, d, e, f] = ids
   if (!b) return [ids]
 
   if (preset === 'phone') return [[a, a], [b, c ?? b]]
@@ -71,6 +74,8 @@ function rows(ids: WindowId[], preset: Preset): WindowId[][] {
     return result
   }
 
+  if (f) return [[a, a, b], [a, a, c], [d, e, f]]
+  if (e && a !== 'terminal') return [[a, a, b, b, c, c], [d, d, d, e, e, e]]
   if (e) return [[a, a, b], [a, a, c], [d, e, e]]
   if (d && a === 'terminal') return [[a, b], [a, c], [d, d]]
   if (d) return [[a, b], [c, d]]

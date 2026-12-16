@@ -1,13 +1,13 @@
 import { useEffect, useEffectEvent } from 'react'
 import { desktopWindows, type WindowId } from '../data/windows'
 import type { Program } from '../utils/commands'
-import { eligible, type DesktopAction, type Preset, type ViewKey } from '../utils/layout'
+import { eligible, viewWindows, type DesktopAction, type Preset } from '../utils/layout'
 import AppIcon from './AppIcon'
 import '../styles/launcher.css'
 
 const views = [
-  { key: '1', label: 'Full desktop' },
-  { key: '2', label: 'Terminal only' },
+  { key: '1', label: 'Terminal only' },
+  { key: '2', label: 'Full desktop' },
   { key: '3', label: 'Instruments only' },
 ] as const
 
@@ -29,14 +29,10 @@ const menuStyle = new URLSearchParams(location.search).get('menu')
 
 export default function Launcher({ preset, open, maximized, enabled, change, openProgram }: Props) {
   const windows = desktopWindows.filter(({ id }) => eligible(id, preset))
-  const selected = windows.filter(({ id }) => open.includes(id))
-  const hasTerminal = open.includes('terminal')
-  let active: ViewKey | undefined
-  if (!maximized) {
-    if (selected.length === windows.length) active = '1'
-    else if (hasTerminal && selected.length === 1) active = '2'
-    else if (!hasTerminal && selected.length === windows.length - 1) active = '3'
-  }
+  const active = maximized ? undefined : views.find(({ key }) => {
+    const defaults = viewWindows(key)
+    return windows.every(({ id }) => open.includes(id) === defaults.includes(id))
+  })?.key
 
   const shortcut = useEffectEvent((event: KeyboardEvent) => {
     const key = event.key
@@ -44,9 +40,8 @@ export default function Launcher({ preset, open, maximized, enabled, change, ope
     if (event.defaultPrevented || event.isComposing || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
     const target = event.target
     if (target instanceof Element && target.closest('dialog, textarea, select, input:not(#command), [contenteditable]')) return
-    // the terminal starts focused, so only take shortcuts at an empty prompt
-    const prompt = document.querySelector<HTMLInputElement>('.terminal:not([hidden]) #command')
-    if (prompt?.value || window.getSelection()?.toString()) return
+    // keep digits in the command being edited
+    if (target instanceof HTMLInputElement && target.value) return
     event.preventDefault()
     if (!event.repeat) change({ type: 'view', key })
   })

@@ -29,10 +29,13 @@
 .identity h1, .identity canvas { margin-inline: auto; }
 h1 img { display: block; width: 88%; margin-inline: auto; }
 .subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: .35em .6em;
   margin-top: .75em;
-  color: #d0cdc5;
   font-size: clamp(14px, 2.3cqw, 20px);
-  text-wrap: balance;
 }
 .divider {
   pointer-events: none;
@@ -84,7 +87,27 @@ h1 img { display: block; width: 88%; margin-inline: auto; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes glint { 0%, 65% { opacity: .05; } 34%, 100% { opacity: 1; } }
 
-.welcome { margin-bottom: .65em; }
+.welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2em 1em;
+  margin-bottom: .65em;
+}
+.view-hint {
+  font-size: max(13px, .8em);
+  color: #a7c4d0;
+  text-decoration: none;
+  text-align: left;
+}
+.view-hint kbd {
+  font: inherit;
+  font-weight: bold;
+  color: #62d6ff;
+  padding: 0 .35em;
+  border: 1px solid currentColor;
+}
+.view-hint:hover { color: var(--paper); }
 .shortcuts {
   display: flex;
   flex-wrap: wrap;
@@ -165,7 +188,7 @@ input { width: 100%; outline: none; display: block; }
 }
 
 @media (max-width: 350px) {
-  .shortcuts, .command-list { font-size: 15px; }
+  .shortcuts, .command-list, .command-hint { font-size: 15px; }
 }
 
 @media (max-height: 620px) {
@@ -206,10 +229,39 @@ input { width: 100%; outline: none; display: block; }
 }
 
 .subject {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: .48em;
-  vertical-align: bottom;
+  gap: .44em;
+  padding-bottom: .24em;
+  margin-bottom: -.24em;
+}
+.subject-cs { color: #80dfff; }
+.subject-mad { color: var(--amber); --delay: .15s; }
+.subject-join { color: #c89aff; }
+.subject::before, .subject::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 0 .45em currentColor;
+  transform-origin: left;
+  animation: major-rule .65s ease-out calc(var(--start, 0s) + var(--delay, 0s)) both;
+}
+.subject::before {
+  height: 3px;
+  bottom: -1px;
+  background: linear-gradient(90deg, currentColor 3px, transparent 3px calc(100% - 3px), currentColor 0);
+  box-shadow: none;
+}
+[data-booting] .subtitle { --start: 3.84s; }
+@keyframes major-rule { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
+.paused .subject::before, .paused .subject::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .subject::before, .subject::after, .mini-cursor, .film-strip { animation: none; }
 }
 .subject svg { width: 1.1em; height: 1em; flex: none; }
 .mini-cursor { animation: blink 1.8s steps(1) infinite; }

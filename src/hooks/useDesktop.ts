@@ -8,6 +8,7 @@ export default function useDesktop(paused: boolean) {
   const [state, dispatch] = useReducer(desktopReducer, initialDesktop)
   const [preset, setPreset] = useState(currentPreset)
   const [keyboard, setKeyboard] = useState(false)
+  const [initialView, setInitialView] = useState(true)
   const desktop = useRef<HTMLElement>(null)
   const previousBounds = useRef(new Map<HTMLElement, DOMRect>())
   const nextFocus = useRef<WindowId | 'first' | null>(null)
@@ -49,6 +50,7 @@ export default function useDesktop(paused: boolean) {
   const layout = getLayout(open, focusTerminal ? 'terminal' : maximized, preset)
 
   function change(action: DesktopAction) {
+    setInitialView(false)
     if (!paused && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       for (const frame of desktop.current!.querySelectorAll<HTMLElement>('.frame:not([hidden])')) {
         previousBounds.current.set(frame, frame.getBoundingClientRect())
@@ -82,5 +84,5 @@ export default function useDesktop(paused: boolean) {
     previousBounds.current.clear()
   }, [state])
 
-  return { ...layout, desktop, preset, open, maximized, focusTerminal, change }
+  return { ...layout, desktop, preset, open, maximized, focusTerminal, initialView, change }
 }

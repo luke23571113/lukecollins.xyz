@@ -3,6 +3,8 @@
   --edge: #45515a;
   --gold: #ffbd55;
   display: flex;
+  justify-self: center;
+  width: min(100%, 600px);
   position: relative;
   z-index: 2;
   padding: 3px;
@@ -53,6 +55,7 @@
 .launcher [data-app="lunar"] { color: #66ceff; }
 .launcher [data-app="relay"] { color: #69eb99; }
 .launcher [data-app="flyby"] { color: #ff9080; }
+.launcher [data-app="radar"] { color: #53ee98; }
 .launcher [data-app="signals"] { color: #c69afa; }
 .launcher [data-open="false"] { color: #82909d; }
 .launcher [data-open="true"]::before {

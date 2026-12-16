@@ -8,6 +8,7 @@ export const desktopWindows = [
     title: 'gravity assist',
     label: 'Gravity assist with a solid green trail, dotted predicted path and a diamond at periapsis, the closest approach to the planet',
   },
+  { id: 'radar', title: 'radar', label: 'Radar scanning for incoming contacts around a parked ship in an asteroid field' },
   { id: 'signals', title: 'signal monitor', label: 'Signal monitor' },
 ] as const
 

@@ -52,22 +52,22 @@
   height: min(100%, 2 * var(--upper) + var(--lower) + 16px);
 }
 
-:is([data-preset="wide"], [data-preset="short"])[data-terminal="true"]:not([data-count="1"], [data-count="5"]) .window-grid {
+:is([data-preset="wide"], [data-preset="short"])[data-terminal="true"]:is([data-count="2"], [data-count="3"], [data-count="4"]) .window-grid {
   grid-template-columns: minmax(0, 2fr) minmax(min(148px, 46%), 1fr);
 }
 
-.workstation[data-preset="wide"][data-count="5"] .window-grid {
+.workstation[data-preset="wide"][data-terminal="true"][data-count="5"] .window-grid {
   /* the side tiles grow taller as the bottom row shrinks */
   grid-template-columns: minmax(0, 50fr) minmax(0, 31.5fr) minmax(141px, 18.5fr);
   grid-template-rows: repeat(2, minmax(0, 1fr)) calc(var(--bottom-row) * .65);
 }
 
-.workstation[data-preset="wide"][data-terminal="true"][data-count="4"] .window-grid {
+.workstation[data-preset="wide"][data-terminal="true"]:is([data-count="4"], [data-count="6"]) .window-grid {
   grid-template-rows: repeat(2, minmax(0, 1fr)) var(--bottom-row);
 }
 
 .workstation[data-preset="narrow"][data-terminal="true"]:not([data-count="1"]) .window-grid {
-  grid-template-rows: minmax(0, 2fr);
+  grid-template-rows: minmax(min(360px, 60%), 2fr);
 }
 
 .workstation[data-preset="phone"][data-terminal="true"]:not([data-count="1"]) .window-grid {

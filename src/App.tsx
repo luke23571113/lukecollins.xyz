@@ -21,7 +21,7 @@ export default function App() {
   const [stage, setStage] = useState<number | null>(0)
   const [program, setProgram] = useState<Program>()
   const booting = stage !== null
-  const { desktop, visible, areas, preset, open, maximized, focusTerminal, change } = useDesktop(paused)
+  const { desktop, visible, areas, preset, open, maximized, focusTerminal, initialView, change } = useDesktop(paused)
   const programTrigger = useRef<HTMLElement | null>(null)
 
   function openProgram(file: Program) {
@@ -80,6 +80,7 @@ export default function App() {
                   paused={paused} onPlayback={id === visible[0] ? () => setPaused(!paused) : undefined} />
                 {id === 'terminal'
                   ? <Terminal revision={revision} paused={stopped} enabled={!booting && !program && !hidden}
+                      onTerminalOnly={initialView ? () => change({ type: 'view', key: '1' }) : undefined}
                       openProgram={openProgram} />
                   : <GraphicsPanel id={id} paused={stopped} />}
               </section>
