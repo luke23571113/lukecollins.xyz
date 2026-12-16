@@ -55,7 +55,7 @@ export default function Launcher({ preset, open, maximized, enabled, change, ope
   return (
     <nav className="launcher" aria-label="Workstation launcher"
       data-menu={menuStyle === 'outline' || menuStyle === 'retro' ? menuStyle : 'console'}>
-      <div className="view-keys">
+      <div className="view-keys" role="group" aria-label="Views">
         {views.map(({ key, label }) => (
           <button key={key} aria-label={label} aria-keyshortcuts={key} aria-pressed={active === key}
             data-tip={label} onClick={() => change({ type: 'view', key })}>
@@ -63,25 +63,27 @@ export default function Launcher({ preset, open, maximized, enabled, change, ope
           </button>
         ))}
       </div>
-      <div className="app-keys">
-        {windows.map(({ id, title }) => {
-          const action = maximized === id ? 'Restore' : open.includes(id) ? 'Maximize' : 'Open'
-          const label = `${action} ${title}`
-          return (
-            <button key={id} data-app={id} data-open={open.includes(id)} aria-label={label + ' window'}
-              data-tip={label} onClick={() => change({ type: 'launch', id })}>
-              <AppIcon id={id} />
+      <div className="app-dock" role="group" aria-label="Applications">
+        <div className="app-keys">
+          {windows.map(({ id, title }) => {
+            const action = maximized === id ? 'Restore' : open.includes(id) ? 'Maximize' : 'Open'
+            const label = `${action} ${title}`
+            return (
+              <button key={id} data-app={id} data-open={open.includes(id)} aria-label={label + ' window'}
+                data-tip={label} onClick={() => change({ type: 'launch', id })}>
+                <AppIcon id={id} />
+              </button>
+            )
+          })}
+        </div>
+        <div className="program-keys">
+          {programs.map(({ file, label }) => (
+            <button key={file} data-app={file} aria-label={label} data-tip={label}
+              onClick={() => openProgram(file)}>
+              <AppIcon id={file} />
             </button>
-          )
-        })}
-      </div>
-      <div className="program-keys">
-        {programs.map(({ file, label }) => (
-          <button key={file} data-app={file} aria-label={label} data-tip={label}
-            onClick={() => openProgram(file)}>
-            <AppIcon id={file} />
-          </button>
-        ))}
+          ))}
+        </div>
       </div>
       <button className="commander" aria-label={game} data-tip={game} aria-disabled="true"
         onClick={event => event.currentTarget.focus({ preventScroll: true })}>

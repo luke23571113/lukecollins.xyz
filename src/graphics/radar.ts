@@ -51,7 +51,8 @@ function ship(ctx: Context) {
 }
 
 function scope(ctx: Context, radius: number, t: number, ink: number) {
-  const sweep = t * 1.52 - .8
+  const sweepSpeed = 1.52
+  const sweep = t * sweepSpeed - .8
   const point = (a: number, r: number): Point => [radius * r * cos(a), 85 * r * sin(a)]
   for (const r of [.25, .5, .75, 1]) {
     ctx.beginPath()
@@ -79,28 +80,25 @@ function scope(ctx: Context, radius: number, t: number, ink: number) {
   ctx.restore()
   path(ctx, [[0, 0], point(sweep, 1)], green, 2 * ink)
 
-  // contacts close on the ship and fade before the next arrival
+  // sample each contact where the beam last crossed it
   for (let i = 0; i < 5; i++) {
-    const age = t / (12 + i * 1.7) + i * .2
+    const period = 12 + i * 1.7
+    const age = t / period + i * .2
     const progress = age % 1
     const angle = i * 2.4 + Math.floor(age) * 1.7 + progress * .24 - .7
-    const distance = 1 - .68 * progress
-    const [x, y] = point(angle, distance)
-    const since = (sweep - angle + tau * 3) % tau
-    const echo = Math.exp(-since * 1.8)
-    const opacity = Math.min(1, progress * 15, (1 - progress) * 10)
-    ctx.globalAlpha = opacity
-    for (let j = 1; j <= 3; j++) {
-      if (distance + j * .043 > 1) break
-      const [u, v] = point(angle - j * .015, distance + j * .043)
-      ctx.fillStyle = '#d54242'
-      ctx.fillRect(u - ink, v - ink, 2 * ink, 2 * ink)
-    }
-    ctx.fillStyle = echo > .65 ? '#fff1c8' : red
-    const r = 2 + ink
-    ctx.fillRect(x - r, y - r, r * 2, r * 2)
-    ctx.globalAlpha = opacity * echo
-    ring(ctx, x, y, 6 + since * 9, '#ff9175', 1.7 * ink)
+    const lag = ((sweep - angle) % tau + tau) % tau
+    const since = lag / (sweepSpeed - .24 / period)
+    if (since >= .85 || since > t || since > progress * period) continue
+
+    const distance = 1 - .68 * (progress - since / period)
+    const [x, y] = point(sweep - since * sweepSpeed, distance)
+    ctx.globalAlpha = Math.min(1, (.85 - since) / .65)
+    ctx.fillStyle = red
+    ctx.beginPath()
+    ctx.arc(x, y, 2.5 + ink, 0, tau)
+    ctx.fill()
+    ctx.globalAlpha = Math.max(0, 1 - since / .5)
+    ring(ctx, x, y, 5 + since * 21, '#ff9175', 1.5 * ink)
   }
   ctx.globalAlpha = 1
   ctx.save()

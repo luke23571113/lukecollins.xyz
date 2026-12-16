@@ -2,27 +2,35 @@
   --cyan: #00baff;
   --edge: #45515a;
   --gold: #ffbd55;
+  --panel: #0d1115;
+  --rim: #667178;
   display: flex;
-  justify-self: center;
-  width: min(100%, 600px);
+  justify-content: center;
+  gap: clamp(6px, 2vw, 18px);
   position: relative;
   z-index: 2;
-  padding: 3px;
-  gap: clamp(3px, 1vw, 9px);
-  border: 1px solid #667178;
-  background: #0d1115;
   color: #c1e6f4;
   container-type: size;
 }
 
 .launcher > div {
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--rim);
+  background: var(--panel);
+}
+.app-dock {
+  display: flex;
+  gap: clamp(3px, 1vw, 9px);
+}
+.view-keys, .app-keys, .program-keys {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 3px;
   min-width: 0;
 }
-.launcher > div + div {
+.program-keys {
   padding-left: clamp(3px, 1vw, 9px);
   border-left: 1px solid var(--edge);
 }
@@ -76,6 +84,9 @@
   box-shadow: inset 0 -3px #89581d;
   cursor: help;
 }
+@container (min-width: 690px) {
+  .launcher .commander { position: absolute; right: 0; }
+}
 
 .launcher button:hover, .launcher button:focus-visible {
   outline: 1px solid currentColor;
@@ -100,7 +111,7 @@
   max-width: min(185px, 58vw);
   pointer-events: none;
 }
-.view-keys button:first-child::after { left: 0; transform: none; }
+.view-keys button::after { left: 0; transform: none; }
 .program-keys button::after, .launcher .commander::after { left: auto; right: 0; transform: none; }
 .launcher .commander::after {
   white-space: pre-line;
@@ -116,8 +127,8 @@
 
 /* outline buttons */
 .launcher[data-menu="outline"] {
-  background: #020c14;
-  border-color: #15577c;
+  --panel: #020c14;
+  --rim: #15577c;
   --edge: #15577c;
   color: var(--cyan);
 }
@@ -137,8 +148,8 @@
 
 /* raised keys */
 .launcher[data-menu="retro"] {
-  background: #686f75;
-  border-color: #bdc2c5;
+  --panel: #686f75;
+  --rim: #bdc2c5;
   --edge: #31373c;
 }
 [data-menu="retro"] button {
