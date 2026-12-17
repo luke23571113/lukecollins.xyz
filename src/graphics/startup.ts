@@ -40,12 +40,6 @@ export function startup(ctx: Context, seconds: number, reducedMotion: boolean) {
   ctx.restore()
 
   const progress = clamp(seconds / 1.96)
-  ctx.fillStyle = ice
-  ctx.font = '14px "MesloLGS NF", monospace'
-  ctx.fillText(progress < .65 ? 'initializing orbit' : 'establishing link', -132, 160)
-  ctx.textAlign = 'right'
-  ctx.fillText(Math.floor(progress * 100) + '%', 132, 160)
-  ctx.textAlign = 'left'
   for (let i = 0; i < 33; i++) {
     ctx.fillStyle = i < progress * 33 ? blue : dim
     ctx.fillRect(-132 + i * 8, 174, 6, 6)

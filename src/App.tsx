@@ -17,7 +17,8 @@ const revision = version === '1' || version === '2' ? version : '3'
 
 export default function App() {
   const [paused, setPaused] = useState(reducedMotion.matches)
-  const [stage, setStage] = useState<number | null>(0)
+  // reduced motion skips the boot sequence entirely
+  const [stage, setStage] = useState<number | null>(reducedMotion.matches ? null : 0)
   const [program, setProgram] = useState<Program>()
   const booting = stage !== null
   const { desktop, visible, areas, preset, open, maximized, focusTerminal, initialView, change } = useDesktop(paused)
@@ -40,6 +41,7 @@ export default function App() {
   }, [program])
 
   useEffect(() => {
+    if (reducedMotion.matches) return
     const phone = window.matchMedia('(max-width: 560px)').matches
     const times = phone ? [2200, 3120, 3980, 4380, 4700] : [2200, 2860, 3320, 3780, 4240]
     const timers = times.map((delay, index) =>
