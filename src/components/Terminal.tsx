@@ -134,7 +134,7 @@ export default function Terminal({ revision, paused, enabled, onTerminalOnly, op
       </header>
       {entries.length === 0 && (
         <p className="welcome">
-          Welcome aboard.
+          Welcome.
           {onTerminalOnly && history.length === 0 && (
             <button className="view-hint" onClick={onTerminalOnly}>
               Press <kbd>1</kbd> for terminal-only view.
